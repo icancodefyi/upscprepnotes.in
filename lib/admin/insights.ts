@@ -527,8 +527,25 @@ const REAL_VISITOR = { $exists: true, $nin: ["unknown", "server", null] };
 /* ---------------- Audience & retention ---------------- */
 
 /** One document per (visitor, IST day) with page-view and session counts. The base of every audience query. */
+/**
+ * The old analytics (`analyticsevents`) stopped when the new tracker (`tracking`) went live on 2 Nov 2026 and nothing
+ * writes to it now. History comes from the old one up to that moment and everything after from the new one, so the
+ * audience views keep their long history and also show today. Both use the same `_vid` visitor cookie.
+ */
+const TRACKING_FROM = new Date("2026-11-02T20:44:00Z");
+
 const visitorDays = () => [
-  { $match: { event: "page_view", visitorId: REAL_VISITOR } },
+  { $match: { event: "page_view", visitorId: REAL_VISITOR, timestamp: { $lt: TRACKING_FROM } } },
+  { $project: { visitorId: 1, sessionId: 1, timestamp: 1 } },
+  {
+    $unionWith: {
+      coll: "tracking",
+      pipeline: [
+        { $match: { event: "page_view", visitorId: REAL_VISITOR, ts: { $gte: TRACKING_FROM } } },
+        { $project: { visitorId: 1, sessionId: 1, timestamp: "$ts" } },
+      ],
+    },
+  },
   { $group: { _id: { v: "$visitorId", d: dayExpr("$timestamp") }, n: { $sum: 1 }, s: { $addToSet: "$sessionId" } } },
   { $project: { n: 1, s: { $size: "$s" } } },
 ];
@@ -712,8 +729,11 @@ async function _getAudience(range: Range) {
 async function _getTimePatterns(range: Range) {
   await connectDB();
   const since = new Date(Date.now() - range * DAY);
+  const trackingSince = new Date(Math.max(since.getTime(), TRACKING_FROM.getTime()));
   const rows = await AnalyticsEventModel.aggregate<{ _id: { d: number; h: number }; n: number }>([
-    { $match: { event: "page_view", timestamp: { $gte: since } } },
+    { $match: { event: "page_view", timestamp: { $gte: since, $lt: TRACKING_FROM } } },
+    { $project: { timestamp: 1 } },
+    { $unionWith: { coll: "tracking", pipeline: [{ $match: { event: "page_view", ts: { $gte: trackingSince } } }, { $project: { timestamp: "$ts" } }] } },
     { $group: { _id: { d: { $dayOfWeek: { date: "$timestamp", timezone: TZ } }, h: { $hour: { date: "$timestamp", timezone: TZ } } }, n: { $sum: 1 } } },
   ]);
   // Mongo: 1 = Sunday … 7 = Saturday. Show Monday first.
