@@ -1,5 +1,4 @@
 import { connectDB } from "@/lib/mongodb";
-import { AnalyticsEventModel } from "@/models/analytics-event.model";
 import { TrackingEventModel } from "@/models/tracking.model";
 
 const DAY = 864e5;
@@ -69,24 +68,12 @@ async function compute(model: typeof TrackingEventModel, f: Fields, since: Date,
 }
 
 /**
- * Traffic numbers for the public /advertise page. Reads the new `tracking` collection once it holds
- * 30 days of data; until then it shows the last 30 days of the old, frozen `analyticsevents` history.
+ * Traffic numbers for the public /advertise page: the live `tracking` collection, the last 28 days.
  */
-export async function getPublicStats(days = 30): Promise<PublicStats> {
+export async function getPublicStats(days = 28): Promise<PublicStats> {
   await connectDB();
   const now = new Date();
   const since = new Date(now.getTime() - days * DAY);
-
-  const firstTracked = await TrackingEventModel.findOne({ event: "page_view" }).sort({ ts: 1 }).select("ts").lean<{ ts: Date }>();
-  if (firstTracked && now.getTime() - firstTracked.ts.getTime() >= days * DAY) {
-    return compute(TrackingEventModel, { ts: "ts", path: "path", sid: "sessionId", vid: "visitorId" }, since, now,
-      { $or: [{ event: "identify" }, { event: "click", "props.download": true }] });
-  }
-
-  // Not enough new data yet: the 30 days that end at the last old event.
-  const last = await AnalyticsEventModel.findOne().sort({ timestamp: -1 }).select("timestamp").lean<{ timestamp: Date }>();
-  const until = last?.timestamp ?? now;
-  return compute(AnalyticsEventModel as unknown as typeof TrackingEventModel,
-    { ts: "timestamp", path: "pagePath", sid: "sessionId", vid: "visitorId" }, new Date(until.getTime() - days * DAY), until,
-    { event: { $in: ["file_download", "free_download_lead", "free_guide_lead"] } });
+  return compute(TrackingEventModel, { ts: "ts", path: "path", sid: "sessionId", vid: "visitorId" }, since, now,
+    { $or: [{ event: "identify" }, { event: "click", "props.download": true }] });
 }
