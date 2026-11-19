@@ -103,7 +103,7 @@ export function generateWhatsIncluded(p: PDFMeta): string {
   if (p.category === "current-affairs") {
     let text = `This current affairs compilation`;
     if (brand) text += ` by ${brand}`;
-    text += ` covers ${totalItems} important events and topics. `;
+    text += totalItems > 0 ? ` covers ${totalItems} important events and topics. ` : " covers the year's key events and topics. ";
     if (sections.size > 0) {
       text += `It is organized into ${Array.from(sections.keys()).slice(0, 4).join(", ")}${sections.size > 4 ? " and more" : ""}. `;
     }
@@ -111,6 +111,9 @@ export function generateWhatsIncluded(p: PDFMeta): string {
     return text;
   }
 
+  if (totalItems === 0) {
+    return `This study material${brand ? ` from ${brand}` : ""} is free to download for UPSC preparation. Download it and revise.`;
+  }
   let text = "This study material";
   if (brand) text += ` from ${brand}`;
   text += ` includes ${totalItems} resources`;
@@ -190,7 +193,7 @@ export function generateFAQs(p: PDFMeta): Array<{ q: string; a: string }> {
     return [
       {
         q: `How many test papers are included?`,
-        a: `${totalItems} test papers across ${sections.size} sections: ${sectionList}${sections.size > 3 ? " and more" : ""}. Each paper comes with detailed solutions.`,
+        a: totalItems === 0 ? "The test papers are listed on this page, each with a download link." : `${totalItems} test papers across ${sections.size} sections: ${sectionList}${sections.size > 3 ? " and more" : ""}. Each paper comes with detailed solutions.`,
       },
       {
         q: `Are these tests based on the latest UPSC pattern?`,
@@ -198,7 +201,7 @@ export function generateFAQs(p: PDFMeta): Array<{ q: string; a: string }> {
       },
       {
         q: `Do I need to pay for these test papers?`,
-        a: `No — all ${totalItems} test papers in this collection are available for free download. Click the download button next to each paper to save it. If you want verified topper answer copies with real scores, check the ₹199 bundle.`,
+        a: totalItems === 0 ? "No. Every test paper here is free to download. Click the download button next to each paper." : `No — all ${totalItems} test papers in this collection are available for free download. Click the download button next to each paper to save it. If you want verified topper answer copies with real scores, check the ₹199 bundle.`,
       },
       {
         q: `Can I use these for answer writing practice?`,
@@ -216,7 +219,7 @@ export function generateFAQs(p: PDFMeta): Array<{ q: string; a: string }> {
       },
       {
         q: `What topics do these notes cover?`,
-        a: `${totalItems} resources across ${sections.size} sections including ${sectionNames}. Each topic is presented in a concise format optimized for quick revision.`,
+        a: totalItems === 0 ? "The notes are listed on this page, each with a download link. Each topic is presented in a concise format optimized for quick revision." : `${totalItems} resources across ${sections.size} sections including ${sectionNames}. Each topic is presented in a concise format optimized for quick revision.`,
       },
       {
         q: `Can I download and print these notes?`,
@@ -265,7 +268,9 @@ export function generateFAQs(p: PDFMeta): Array<{ q: string; a: string }> {
   return [
     {
       q: `What is included in this collection?`,
-      a: `This collection includes ${totalItems} resources${sections.size > 0 ? ` across ${sections.size} sections` : ""}. Check the resources section above for the complete list with download links.`,
+      a: totalItems === 0
+        ? "This collection is free to download. Check the page for the download links."
+        : `This collection includes ${totalItems} resources${sections.size > 0 ? ` across ${sections.size} sections` : ""}. Check the resources section above for the complete list with download links.`,
     },
     {
       q: `Is this really free to download?`,
@@ -348,7 +353,7 @@ export function generateEditorialContent(p: PDFMeta): string {
 
   if (p.category === "test-series") {
     let text = `${title} is a ${brand ? brand + " " : ""}UPSC test series designed to help aspirants practice rigorously before the actual examination. `;
-    text += `This collection includes ${totalItems} test papers covering the full UPSC syllabus — Prelims (objective) and Mains (descriptive) formats. `;
+    text += totalItems > 0 ? `This collection includes ${totalItems} test papers covering the full UPSC syllabus — Prelims (objective) and Mains (descriptive) formats. ` : "This collection covers the full UPSC syllabus — Prelims (objective) and Mains (descriptive) formats. ";
     text += `Each test paper follows the official UPSC examination pattern, making it an excellent resource for timed practice. `;
     if (p.resources && p.resources.length > 0) {
       const sections = [...new Set(p.resources.map(r => r.section).filter(Boolean))];
@@ -366,7 +371,7 @@ export function generateEditorialContent(p: PDFMeta): string {
     let text = `${title}${brand ? ` by ${brand}` : ""} is a comprehensive set of UPSC study notes covering essential topics across the Civil Services Examination syllabus. `;
     text += `These notes are designed for quick revision and concept clarity, making them ideal for aspirants who have already completed their standard textbooks. `;
     if (totalItems > 0) {
-      text += `The collection includes ${totalItems} topic-wise resources that break down complex subjects into digestible sections. `;
+      text += totalItems > 0 ? `The collection includes ${totalItems} topic-wise resources that break down complex subjects into digestible sections. ` : "The collection breaks down complex subjects into digestible topic-wise sections. ";
     }
     text += `Unlike bulky textbooks, these notes present information in a concise, structured format that facilitates faster revision. `;
     text += `Each topic is organized to highlight key facts, definitions, and analytical points that are most relevant for UPSC GS papers. `;
@@ -402,7 +407,7 @@ export function generateEditorialContent(p: PDFMeta): string {
 
   if (p.category === "current-affairs") {
     let text = `${title}${brand ? ` by ${brand}` : ""} is a comprehensive current affairs compilation for UPSC preparation. `;
-    text += `This resource covers ${totalItems} key events and developments organized topic-wise for easy revision. `;
+    text += totalItems > 0 ? `This resource covers ${totalItems} key events and developments organized topic-wise for easy revision. ` : "This resource covers key events and developments organized topic-wise for easy revision. ";
     text += `Current affairs form a critical component of all three stages of UPSC — Prelims (GS and CSAT), Mains (GS Papers 1-4, Essay), and the Interview. `;
     text += `A well-structured current affairs compilation saves aspirants the effort of tracking news daily and ensures comprehensive coverage. `;
     text += `The compilation is organized by GS paper relevance, helping candidates connect current events to specific syllabus topics. `;
@@ -412,7 +417,9 @@ export function generateEditorialContent(p: PDFMeta): string {
   }
 
   let text = `${title}${brand ? ` by ${brand}` : ""} is a valuable UPSC study resource. `;
-  text += `This collection includes ${totalItems} resources designed to help aspirants prepare effectively for the Civil Services Examination. `;
+  text += totalItems === 0
+    ? "This collection is designed to help aspirants prepare effectively for the Civil Services Examination. "
+    : `This collection includes ${totalItems} resources designed to help aspirants prepare effectively for the Civil Services Examination. `;
   text += `Whether you are preparing for Prelims, Mains, or both, this material provides structured content aligned with the UPSC syllabus. `;
   text += `Download the resources, study systematically, and supplement your preparation with answer writing practice and revision.`;
   return text;

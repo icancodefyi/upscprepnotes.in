@@ -11,16 +11,16 @@ import QuizTeaser from "@/components/quiz/QuizTeaser";
 import { cleanMarks } from "@/lib/marks-clean";
 
 export const metadata = {
-  title: "UPSC Topper Marks Database — Optional, GS1-4, Essay & Interview Scores",
+  title: "UPSC Topper Marksheets and Marks, Paper by Paper",
   description:
-    "Search and sort marks of hundreds of UPSC toppers across all subjects — GS1, GS2, GS3, GS4, Essay, Optional (PSIR, Sociology, Anthropology, etc.), Written, Interview, and Total marks. Free access to every rank holder's marksheet.",
+    "Search and sort UPSC toppers' marksheets: GS1 to GS4, essay, optional, interview and total marks for every rank holder we hold.",
   alternates: {
     canonical: "https://upscprepnotes.in/toppers/marks-database",
   },
   openGraph: {
-    title: "UPSC Topper Marks Database — Optional, GS1-4 & Interview Scores",
+    title: "UPSC Topper Marksheets and Marks, Paper by Paper",
     description:
-      "Search and sort marks of hundreds of UPSC toppers across GS1-4, Essay, Optional, Written, Interview, and Total. Free access to every rank holder's marksheet.",
+      "Search and sort UPSC toppers' marksheets: GS1 to GS4, essay, optional, interview and total marks for every rank holder we hold.",
     url: "https://upscprepnotes.in/toppers/marks-database",
     siteName: "UPSCPrepNotes",
   },

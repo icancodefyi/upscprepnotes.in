@@ -94,6 +94,18 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+/** Search-result description: never "0 resources", and it ends on a full sentence under 155 characters. */
+function materialDescription(p: Parameters<typeof generateWhatsIncluded>[0] & { title: string }): string {
+  const count = p.resources?.length || 0;
+  const text = count === 0
+    ? `Free ${p.brand ? p.brand + " " : ""}${p.title} PDF for UPSC preparation. Download it and revise.`
+    : generateWhatsIncluded(p);
+  if (text.length <= 155) return text;
+  const cut = text.slice(0, 155);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  return end > 60 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(" ")) + "…";
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const dbSlug = originalSlug(slug);
@@ -102,7 +114,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const pdf = await PDFModel.findOne({ slug: dbSlug }).lean();
   if (!pdf) return { title: "PDF Not Found" };
   const p = pdf as unknown as Parameters<typeof generateWhatsIncluded>[0] & { title: string };
-  const metaDesc = generateWhatsIncluded(p).slice(0, 160);
+  const metaDesc = materialDescription(p);
   return {
     title: `${p.title} — Free PDF Download`,
     description: metaDesc,
