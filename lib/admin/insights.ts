@@ -453,8 +453,11 @@ export async function getJourney(q: string) {
     ? ((await TrackingEventModel.distinct("visitorId", { event: "identify", email })) as string[]).filter(Boolean)
     : [query];
   const [events, orders, leads] = await Promise.all([
-    visitorIds.length
-      ? TrackingEventModel.find({ visitorId: { $in: visitorIds } }, { event: 1, ts: 1, path: 1, props: 1, sessionId: 1, utm: 1, device: 1, country: 1, city: 1 })
+    // Match by visitor ID (browser events) or by email (server events such as purchases, which carry no visitor ID).
+    (visitorIds.length || email)
+      ? TrackingEventModel.find(
+          { $or: [...(visitorIds.length ? [{ visitorId: { $in: visitorIds } }] : []), ...(email ? [{ email }] : [])] },
+          { event: 1, ts: 1, path: 1, props: 1, sessionId: 1, utm: 1, device: 1, country: 1, city: 1 })
           .sort({ ts: 1 })
           .limit(1500)
           .lean()

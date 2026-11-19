@@ -101,6 +101,8 @@ export async function markOrderPaid(opts: { razorpayOrderId: string; paymentId: 
   }
   await trackServer("purchase", {
     email: to,
+    visitorId: updated.visitorId || undefined,
+    sessionId: updated.sessionId || undefined,
     path: "/api/razorpay",
     props: { ref: updated.ref, total: updated.total, items: updated.items.map((i: { slug: string }) => i.slug), payment: opts.paymentId, provider: "razorpay" },
   });
