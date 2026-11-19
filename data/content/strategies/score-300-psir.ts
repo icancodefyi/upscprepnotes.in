@@ -2,9 +2,9 @@ import type { ContentPage } from "../index";
 
 const page: ContentPage = {
   slug: "how-to-score-300-plus-in-psir-optional",
-  title: "Highest Marks in PSIR Optional — UPSC Topper Scores & Strategy",
+  title: "Highest Marks in PSIR Optional UPSC: 9 Toppers Compared",
   description:
-    "Only 22% of PSIR toppers cross 300. Real marks from 9 profiles: Ishita Kishore (313), Swati Sharma (304). Paper-wise breakdown, booklist, and GS2 overlap analysis.",
+    "Highest marks in PSIR optional in UPSC: only 22% of toppers cross 300. Ishita Kishore (313) and Swati Sharma (304) lead 9 profiles.",
   lastUpdated: "2026-06-25",
   h1: "How to Score 300+ in UPSC PSIR Optional",
 

@@ -98,7 +98,7 @@ interface Props {
 function materialDescription(p: Parameters<typeof generateWhatsIncluded>[0] & { title: string }): string {
   const count = p.resources?.length || 0;
   const text = count === 0
-    ? `Free ${p.brand ? p.brand + " " : ""}${p.title} PDF for UPSC preparation. Download it and revise.`
+    ? `Free ${p.title}${/upsc/i.test(p.title) ? "" : " for UPSC preparation"}. Download it and revise.`
     : generateWhatsIncluded(p);
   if (text.length <= 155) return text;
   const cut = text.slice(0, 155);

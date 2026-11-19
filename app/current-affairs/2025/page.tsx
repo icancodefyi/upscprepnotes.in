@@ -19,13 +19,13 @@ const totalEvents = (() => {
 })();
 
 export const metadata: Metadata = {
-  title: "Current Affairs 2025 for UPSC: All 12 Months, Free PDF",
+  title: "Current Affairs 2025 for UPSC: Yearly PDF, All 12 Months",
   description:
-    `Month-by-month UPSC current affairs for 2025: ${totalEvents}+ events across 11 sections, from national news to sports. Free PDF.`,
+    `Yearly current affairs 2025 for UPSC: ${totalEvents}+ events, month by month, in 11 sections from national news to sports. Free PDF.`,
   openGraph: {
-    title: "Current Affairs 2025 for UPSC: All 12 Months, Free PDF",
+    title: "Current Affairs 2025 for UPSC: Yearly PDF, All 12 Months",
     description:
-      `Month-by-month UPSC current affairs for 2025: ${totalEvents}+ events across 11 sections, from national news to sports. Free PDF.`,
+      `Yearly current affairs 2025 for UPSC: ${totalEvents}+ events, month by month, in 11 sections from national news to sports. Free PDF.`,
   },
   alternates: {
     canonical: "https://upscprepnotes.in/current-affairs/2025",
