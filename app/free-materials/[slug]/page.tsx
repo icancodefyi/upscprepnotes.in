@@ -148,7 +148,18 @@ export default async function PDFDetailPage({ params }: Props) {
   const howToUse = generateHowToUse(p as never);
   const keyTopics = generateKeyTopics(p as never);
   const studyTips = generateStudyTips(p as never);
-  const faqs = generateFAQs(p as never);
+  const fileCount = files.length;
+  const pg = (p as { pageCount?: number }).pageCount;
+  const fsz = (p as { fileSize?: string }).fileSize;
+  const catLabel = (CATEGORY_META[p.category] || CATEGORY_META.other).label.toLowerCase();
+  // Plain, factual answers first (these are the lines AI answers and snippets quote); category advice follows.
+  const factFaqs = [
+    { q: `What is ${p.title}?`, a: `${p.title} is a free UPSC ${catLabel} resource${p.brand ? ` from ${p.brand}` : ""}${fileCount ? `, available as ${fileCount} downloadable PDF file${fileCount !== 1 ? "s" : ""}` : ""}${pg ? ` (${pg} pages)` : ""}. It is hosted for free download on UPSCPrepNotes.` },
+    { q: `Is ${p.title} free to download?`, a: `Yes. ${p.title} is free to download as a PDF${fsz ? ` (${fsz})` : ""}.` },
+    ...(p.brand ? [{ q: `Who publishes ${p.title}?`, a: `${p.title} is published by ${p.brand}. UPSCPrepNotes is not affiliated with the publisher; this page links the material for aspirants' convenience.` }] : []),
+  ];
+  const faqs = [...factFaqs, ...generateFAQs(p as never)].slice(0, 8);
+  const quickAnswer = `${p.title} is a free UPSC ${catLabel} resource${p.brand ? ` by ${p.brand}` : ""}${fileCount ? `, with ${fileCount} PDF file${fileCount !== 1 ? "s" : ""} available to download` : ""}${pg ? ` (${pg} pages)` : ""}. Free to download as a PDF; no payment needed.`;
   const editorial = generateEditorialContent(p as never);
   const v2Content = V2_EXTRA_CONTENT[slug];
   const meta = CATEGORY_META[p.category] || CATEGORY_META.other;
@@ -198,6 +209,7 @@ export default async function PDFDetailPage({ params }: Props) {
             "@context": "https://schema.org",
             "@type": "FAQPage",
             mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+            speakable: { "@type": "SpeakableSpecification", cssSelector: [".quick-answer", ".faq-section"] },
           }),
         }}
       />
@@ -260,6 +272,11 @@ export default async function PDFDetailPage({ params }: Props) {
               </div>
             )}
           </header>
+
+          <section aria-label="Quick answer" className="quick-answer mt-8 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--line-2)] sm:p-6">
+            <p className="text-s font-bold uppercase tracking-wide text-[var(--accent)]">Quick answer</p>
+            <p className="mt-2 max-w-[48rem] text-m leading-[1.7] text-[var(--ink)]">{quickAnswer}</p>
+          </section>
 
           <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
             <div className="min-w-0 space-y-14">
@@ -338,7 +355,7 @@ export default async function PDFDetailPage({ params }: Props) {
               {/* FAQ */}
               {faqs.length > 0 && (
                 <Section id="faq" title="Frequently Asked Questions">
-                  <div className={`${card} divide-y divide-[var(--line)]`}>
+                  <div className={`${card} faq-section divide-y divide-[var(--line)]`}>
                     {faqs.map((f, i) => (
                       <details key={f.q} open={i === 0} className="group px-6 py-5">
                         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">

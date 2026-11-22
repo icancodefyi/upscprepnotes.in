@@ -93,10 +93,40 @@ function OfferCard({ p, phase, kind, size }: { p: Promo; phase: "wait" | "ready"
   );
 }
 
+/** The one offer that earns money: full width, with the reason to buy and the price, shown right under the download. */
+function HeroOffer({ p, kind }: { p: Promo; kind: string }) {
+  const price = p.price !== undefined ? `₹${p.price}` : "";
+  return (
+    <Link
+      href={utmHref(p, "ready", kind)}
+      data-track={`get-promo-${p.id}-hero`}
+      onClick={() => ev("get_promo_click", { promo: p.id, phase: "ready", kind, placement: "hero" })}
+      className="flex items-stretch gap-3 rounded-3xl bg-white p-3 text-left transition-transform hover:-translate-y-[2px] sm:gap-5 sm:p-4"
+      style={{ boxShadow: `0 0 0 2px ${C.blue}, 0 16px 34px -22px rgba(31,63,214,.55)` }}
+    >
+      {p.image && (
+        <span className="block h-[92px] w-[70px] shrink-0 overflow-hidden rounded-2xl bg-white sm:h-[128px] sm:w-[98px]" style={{ boxShadow: `inset 0 0 0 1.5px ${C.line}` }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={p.image} alt="" className="h-full w-full object-cover" />
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[11.5px] font-bold uppercase tracking-wide" style={{ color: C.blue }}>{p.kicker}</span>
+        <span className="mt-0.5 block text-[17px] font-bold leading-snug sm:text-[21px]" style={{ color: C.ink }}>{p.title}</span>
+        <span className="mt-0.5 line-clamp-2 block text-[13.5px] leading-snug sm:text-[15px]" style={{ color: C.ink2 }}>{p.body}</span>
+        <span className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2">
+          <span className="text-[20px] font-bold" style={{ color: C.ink }}>{price}</span>
+          <span className="whitespace-nowrap rounded-full px-4 py-2 text-[13.5px] font-bold text-white" style={{ background: C.blue, boxShadow: `0 3px 0 ${C.blueDeep}` }}>{p.cta} →</span>
+          <span className="text-[12px]" style={{ color: C.muted }}>Instant download · 7-day refund</span>
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 export default function GetClient({ kind, title, files, pending, emailMasked, returnTo, promos }: Props) {
   const [ready, setReady] = useState(false);
   const [step, setStep] = useState(0);
-  const [slide, setSlide] = useState(0);
   const reduced = useReducedMotion();
 
   useEffect(() => {
@@ -109,15 +139,17 @@ export default function GetClient({ kind, title, files, pending, emailMasked, re
       setReady(true);
       ev("get_ready", { kind, waited_ms: Math.round(performance.now() - started) });
     }, total);
-    const rot = setInterval(() => setSlide((s) => s + 1), 2600);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearInterval(rot); };
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, [kind, files.length, pending, reduced]);
 
   const wait = reduced ? WAIT_REDUCED_MS : WAIT_MS;
-  const featured = promos.length ? promos[slide % promos.length] : null;
+  const featured = promos.find((p) => p.id === "compilation") ?? promos[0] ?? null;
+  const hero = promos.find((p) => p.id === "compilation") ?? null;
+  // Paid offers first, free ones after: the shelf under the hero is for people who want something else.
+  const shelf = promos.filter((p) => p.id !== hero?.id).sort((a, b) => Number(b.price !== undefined) - Number(a.price !== undefined));
 
   return (
-    <main className="mx-auto flex h-dvh max-h-dvh w-full max-w-[1200px] flex-col overflow-hidden px-4 pb-3 pt-4 sm:px-8">
+    <main className="mx-auto flex h-dvh max-h-dvh w-full max-w-[1200px] flex-col overflow-y-auto overflow-x-hidden px-4 pb-4 pt-4 sm:px-8">
       <style>{`
         @keyframes get-fill { from { width: 0% } to { width: 100% } }
         @keyframes get-up { from { transform: translateY(12px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
@@ -144,16 +176,11 @@ export default function GetClient({ kind, title, files, pending, emailMasked, re
             <div key={featured.id} className="get-up mt-6 w-full max-w-[520px]">
               <p className="mb-2 text-[12px] font-bold" style={{ color: C.muted }}>While you wait</p>
               <OfferCard p={featured} phase="wait" kind={kind} size="large" />
-              <div className="mt-3 flex justify-center gap-1.5" aria-hidden="true">
-                {promos.map((p, i) => (
-                  <span key={p.id} className="h-2 w-2 rounded-full" style={{ background: i === slide % promos.length ? C.blue : "#c9cfdd" }} />
-                ))}
-              </div>
             </div>
           )}
         </section>
       ) : (
-        <section className="flex min-h-0 flex-1 flex-col justify-center gap-4 sm:gap-6">
+        <section className="flex flex-1 flex-col justify-center gap-4 py-2 sm:gap-5">
           <div className="get-pop flex items-center gap-3 sm:gap-6">
             <Gilu pose={pending ? "dozing" : "celebrating"} size={130} className="h-auto w-[64px] shrink-0 sm:w-[120px]" />
             <div className="min-w-0">
@@ -192,11 +219,17 @@ export default function GetClient({ kind, title, files, pending, emailMasked, re
             <p className="get-up -mt-2 text-center text-[12px]" style={{ color: C.muted }}>We&apos;ve also emailed a copy to {emailMasked}. Check Spam or Promotions if you can&apos;t find it.</p>
           )}
 
+          {hero && !pending && (
+            <div className="get-up">
+              <HeroOffer p={hero} kind={kind} />
+            </div>
+          )}
+
           <div className="get-up flex min-h-0 flex-col">
-            <h2 className="mb-2.5 text-[18px] font-bold tracking-[-0.01em] sm:text-[20px]" style={{ color: C.ink }}>Keep going while you are here</h2>
+            <h2 className="mb-2.5 text-[18px] font-bold tracking-[-0.01em] sm:text-[20px]" style={{ color: C.ink }}>{hero && !pending ? "More for your preparation" : "Keep going while you are here"}</h2>
             {/* Phones: one card per swipe, no vertical scroll. Laptops: all offers side by side. */}
             <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-flow-col sm:auto-cols-fr sm:overflow-visible sm:px-0">
-              {promos.map((p) => <OfferCard key={p.id} p={p} phase="ready" kind={kind} size="small" />)}
+              {(hero && !pending ? shelf : promos).map((p) => <OfferCard key={p.id} p={p} phase="ready" kind={kind} size="small" />)}
             </div>
           </div>
 

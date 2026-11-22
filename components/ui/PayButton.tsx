@@ -59,10 +59,8 @@ export default function PayButton({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  // The email is compulsory before the payment window opens: it is how the buyer gets the file and any follow-up.
+  // No email field on the card: a remembered email only pre-fills the payment window, where the buyer can edit it.
   const [saved, setSaved] = useState("");
-  const [typed, setTyped] = useState("");
-  const [changing, setChanging] = useState(false);
   useEffect(() => {
     setSaved(getStoredEmail());
   }, []);
@@ -79,15 +77,8 @@ export default function PayButton({
   const handlePay = useCallback(async () => {
     const checkoutItems = items || (productSlug ? [{ slug: productSlug, quantity: 1, price: amount }] : []);
     const slugs = checkoutItems.map((i) => i.slug);
-    const knownEmail = (propEmail || typed || (changing ? "" : saved) || (changing ? "" : getStoredEmail())).trim().toLowerCase();
+    const knownEmail = (propEmail || saved || getStoredEmail()).trim().toLowerCase();
     const prefill = EMAIL_RE.test(knownEmail) ? knownEmail : "";
-    if (!prefill) {
-      setError("Please enter your email first. The download link is sent there.");
-      return;
-    }
-    try {
-      localStorage.setItem("upsc-email", prefill);
-    } catch {}
 
     track("buy_click", { items: slugs, amount, tracking, has_email: !!prefill });
     posthog.capture("cart_checkout_clicked", { total_amount: amount, item_slugs: slugs, item_count: checkoutItems.length, tracking });
@@ -181,42 +172,15 @@ export default function PayButton({
       );
       setLoading(false);
     }
-  }, [items, productSlug, amount, tracking, propEmail, note, typed, saved, changing]);
-
-  const current = (propEmail || typed || (changing ? "" : saved)).trim();
-  const emailOk = EMAIL_RE.test(current);
-  const showField = !propEmail && (!saved || changing);
-  const maskedSaved = saved.replace(/^(.{2}).*(@.*)$/, "$1***$2");
+  }, [items, productSlug, amount, tracking, propEmail, note, saved]);
 
   return (
     <>
-      {!propEmail && saved && !changing && (
-        <p className="mb-2.5 flex items-center justify-between gap-3 rounded-full bg-[var(--canvas)] py-1.5 pl-4 pr-1.5 text-s text-[var(--ink-2)]">
-          <span className="min-w-0 truncate">Link goes to <strong className="text-[var(--ink)]">{maskedSaved}</strong></span>
-          <button type="button" onClick={() => { setChanging(true); setTyped(""); }} className="h-8 shrink-0 rounded-full px-3 text-s font-bold text-[var(--accent)] hover:bg-white">Change</button>
-        </p>
-      )}
-      {showField && (
-        <label className="mb-2.5 block">
-          <span className="block text-s font-bold text-[var(--ink)]">Your email <span className="text-[var(--mark-deep)]" aria-hidden="true">*</span><span className="sr-only"> (compulsory)</span></span>
-          <input
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            required
-            aria-required="true"
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            placeholder="We send your download link here"
-            className="mt-1.5 h-12 w-full rounded-full bg-white px-5 text-m text-[var(--ink)] shadow-[0_0_0_1px_var(--line-2)] outline-none placeholder:text-[var(--muted)] focus:shadow-[0_0_0_2px_var(--accent)]"
-          />
-        </label>
-      )}
       <button
         type="button"
         onClick={handlePay}
         data-track={tracking}
-        disabled={loading || (!propEmail && !emailOk)}
+        disabled={loading}
         aria-busy={loading}
         className={className}
       >
