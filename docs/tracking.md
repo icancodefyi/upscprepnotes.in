@@ -30,7 +30,7 @@ Every user interaction we need for curation goes into one MongoDB collection, **
 | `checkout_redirect` | Leaving for the payment page | `items`, `amount`, `tracking` |
 | `checkout_started` | Server, order created | `ref`, `total`, `items` |
 | `purchase` | Server, payment succeeded | `ref`, `total`, `items`, `payment` |
-| `js_error` | Uncaught error (max 5 per page) | `message`, `source` / `kind` |
+| `js_error` | Uncaught error (max 5 per page). Skips noise that is not ours: browser extensions, wallet apps (`ethereum`) and empty cross-origin "Script error." | `message`, `source` / `kind`, `translated` (the page was machine-translated by the browser) |
 | `session_start` | First page of each browser session | `visit_number`, `returning`, `days_since_last`, `days_since_first`, `screen`, `langs`, `tz_offset`, `connection`, `dark`, `reduced_motion`, `standalone`, `cores`, `memory` |
 | `web_vitals` | Tab hidden after a hard page load | `lcp`, `cls`, `fcp`, `inp`, `ttfb` (ms; cls unitless), `nav_type` |
 | `form_start` / `form_abandon` | First field focused / left the page without submitting | `form`, `section` |
@@ -45,7 +45,7 @@ Every user interaction we need for curation goes into one MongoDB collection, **
 | `quiz_install_android_steps_seen` | Android browser without the install prompt: the ⋮ menu steps are shown (home screen or results) | — |
 | `quiz_installed` | The app was installed (browser `appinstalled`) | — |
 
-Clicks on links to files (`.pdf`, `.zip`…) and `/api/download` carry `download: true`. Marked sections so far: `home_lead_pack`, `topper_lead_form`, `topper_answer_copies`, `store_email_band`, `store_spotlight`, `product_buy_box`, `product_samples`, `product_reviews`.
+Clicks on links to files (`.pdf`, `.zip`…) and `/api/download` carry `download: true`. Marked sections so far: `home_lead_pack`, `topper_lead_form`, `topper_answer_copies`, `store_email_band`, `store_spotlight`, `product_buy_box`, `product_samples`, `product_reviews`. Free-material pages promote a product in three places, each with its own label for clicks (`click.track`) and views (`section_view.name`): `material-promo-top` (phones, under the download), `material-promo-side` (desktop sidebar) and `material-promo-bottom` (end of page). Click-through = clicks on the label / views of the label.
 
 `checkout_started` and `purchase` share `props.ref`, so a purchase can be joined back to the visitor and everything they did before it.
 

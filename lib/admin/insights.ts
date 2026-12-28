@@ -449,12 +449,18 @@ export async function getJourney(q: string) {
 
   const isEmail = query.includes("@");
   const email = isEmail ? query.toLowerCase() : undefined;
+  const orderVisitorIds = isEmail ? ((await OrderModel.distinct("visitorId", { email })) as string[]) : [];
+  const orderSessionIds = isEmail ? ((await OrderModel.distinct("sessionId", { email })) as string[]) : [];
   const visitorIds = isEmail
-    ? ((await TrackingEventModel.distinct("visitorId", { event: "identify", email })) as string[]).filter(Boolean)
+    ? [...new Set([...((await TrackingEventModel.distinct("visitorId", { event: "identify", email })) as string[]), ...orderVisitorIds])].filter(Boolean)
     : [query];
+  const sessionIds = [...new Set(orderSessionIds)].filter(Boolean);
   const [events, orders, leads] = await Promise.all([
-    visitorIds.length
-      ? TrackingEventModel.find({ visitorId: { $in: visitorIds } }, { event: 1, ts: 1, path: 1, props: 1, sessionId: 1, utm: 1, device: 1, country: 1, city: 1 })
+    // Match by visitor ID (browser events) or by email (server events such as purchases, which carry no visitor ID).
+    (visitorIds.length || email || sessionIds.length)
+      ? TrackingEventModel.find(
+          { $or: [...(visitorIds.length ? [{ visitorId: { $in: visitorIds } }] : []), ...(email ? [{ email }] : []), ...(sessionIds.length ? [{ sessionId: { $in: sessionIds } }] : [])] },
+          { event: 1, ts: 1, path: 1, props: 1, sessionId: 1, utm: 1, device: 1, country: 1, city: 1 })
           .sort({ ts: 1 })
           .limit(1500)
           .lean()
@@ -527,8 +533,25 @@ const REAL_VISITOR = { $exists: true, $nin: ["unknown", "server", null] };
 /* ---------------- Audience & retention ---------------- */
 
 /** One document per (visitor, IST day) with page-view and session counts. The base of every audience query. */
+/**
+ * The old analytics (`analyticsevents`) stopped when the new tracker (`tracking`) went live on 2 Nov 2026 and nothing
+ * writes to it now. History comes from the old one up to that moment and everything after from the new one, so the
+ * audience views keep their long history and also show today. Both use the same `_vid` visitor cookie.
+ */
+const TRACKING_FROM = new Date("2026-11-02T20:44:00Z");
+
 const visitorDays = () => [
-  { $match: { event: "page_view", visitorId: REAL_VISITOR } },
+  { $match: { event: "page_view", visitorId: REAL_VISITOR, timestamp: { $lt: TRACKING_FROM } } },
+  { $project: { visitorId: 1, sessionId: 1, timestamp: 1 } },
+  {
+    $unionWith: {
+      coll: "tracking",
+      pipeline: [
+        { $match: { event: "page_view", visitorId: REAL_VISITOR, ts: { $gte: TRACKING_FROM } } },
+        { $project: { visitorId: 1, sessionId: 1, timestamp: "$ts" } },
+      ],
+    },
+  },
   { $group: { _id: { v: "$visitorId", d: dayExpr("$timestamp") }, n: { $sum: 1 }, s: { $addToSet: "$sessionId" } } },
   { $project: { n: 1, s: { $size: "$s" } } },
 ];
@@ -712,8 +735,11 @@ async function _getAudience(range: Range) {
 async function _getTimePatterns(range: Range) {
   await connectDB();
   const since = new Date(Date.now() - range * DAY);
+  const trackingSince = new Date(Math.max(since.getTime(), TRACKING_FROM.getTime()));
   const rows = await AnalyticsEventModel.aggregate<{ _id: { d: number; h: number }; n: number }>([
-    { $match: { event: "page_view", timestamp: { $gte: since } } },
+    { $match: { event: "page_view", timestamp: { $gte: since, $lt: TRACKING_FROM } } },
+    { $project: { timestamp: 1 } },
+    { $unionWith: { coll: "tracking", pipeline: [{ $match: { event: "page_view", ts: { $gte: trackingSince } } }, { $project: { timestamp: "$ts" } }] } },
     { $group: { _id: { d: { $dayOfWeek: { date: "$timestamp", timezone: TZ } }, h: { $hour: { date: "$timestamp", timezone: TZ } } }, n: { $sum: 1 } } },
   ]);
   // Mongo: 1 = Sunday … 7 = Saturday. Show Monday first.

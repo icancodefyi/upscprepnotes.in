@@ -29,8 +29,8 @@ Data sourced from [UPSCPrepNotes.in](https://upscprepnotes.in). Full analysis at
 
 | File | Contents |
 |------|----------|
-| upsc-topper-marks.csv | Complete dataset (290 toppers) |
-| upsc-topper-marks-2025.csv | 2025 toppers (11) |
+| upsc-topper-marks.csv | Complete dataset (379 toppers) |
+| upsc-topper-marks-2025.csv | 2025 toppers (100) |
 | upsc-topper-marks-2024.csv | 2024 toppers (47) |
 | upsc-topper-marks-2023.csv | 2023 toppers (106) |
 | upsc-topper-marks-2022.csv | 2022 toppers (126) |

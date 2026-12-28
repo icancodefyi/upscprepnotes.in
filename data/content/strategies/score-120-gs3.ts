@@ -2,9 +2,9 @@ import type { ContentPage } from "../index";
 
 const page: ContentPage = {
   slug: "how-to-score-120-plus-in-gs3",
-  title: "Highest Marks in GS3 — UPSC Topper Scores, Strategy & Paper Analysis",
+  title: "Highest Marks in GS3 UPSC Till Now: Best 104, Average 90",
   description:
-    "Highest GS3 score in our dataset is 104 (Ritika Verma, AIR 25). Real marks from 38 toppers: avg 89.9, topic-wise weightage, booklist, and answer-writing strategy.",
+    "Highest marks in GS3 UPSC till now: 104 (Ritika Verma, AIR 25). Average of 38 toppers is 90. Topic weightage, booklist, answer plan.",
   lastUpdated: "2026-06-25",
   h1: "How to Score 120+ in UPSC GS Paper 3",
 

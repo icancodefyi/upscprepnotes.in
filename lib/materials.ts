@@ -38,6 +38,8 @@ type RawPdf = {
   pageCount?: number;
   tags?: string[];
   resources?: Resource[];
+  downloadUrl?: string;
+  imagekitUrl?: string;
   updatedAt?: Date;
 };
 
@@ -52,7 +54,7 @@ const toCollection = (p: RawPdf, requests: Map<string, number>): Collection => (
   fileSize: p.fileSize ?? "",
   pageCount: p.pageCount ?? 0,
   tags: p.tags ?? [],
-  files: Math.max(p.resources?.length ?? 0, 1),
+  files: p.resources?.length || (p.downloadUrl || p.imagekitUrl ? 1 : 0),
   requests: requests.get(p.slug) ?? 0,
   hindi: p.language === "hi" || p.language === "both" || (p.resources ?? []).some((r) => r.language === "hi" || r.language === "both"),
   updatedAt: p.updatedAt ? new Date(p.updatedAt).toISOString() : null,
@@ -62,12 +64,13 @@ export async function getCollections() {
   await connectDB();
   const raw = (await PDFModel.find({}, { "resources.downloadUrl": 0, "resources.sourceUrl": 0 }).sort({ createdAt: -1 }).lean()) as unknown as RawPdf[];
   const requests = await requestCounts(raw.map((p) => p.slug));
-  return raw.map((p) => toCollection(p, requests));
+  // A record with no file has nothing to download, so the library does not list it.
+  return raw.map((p) => toCollection(p, requests)).filter((c) => c.files > 0);
 }
 
 export async function getCollection(slug: string) {
   await connectDB();
-  const p = (await PDFModel.findOne({ slug }).lean()) as unknown as (RawPdf & { downloadUrl?: string; imagekitUrl?: string; sourceUrl?: string }) | null;
+  const p = (await PDFModel.findOne({ slug }).lean()) as unknown as (RawPdf & { sourceUrl?: string }) | null;
   if (!p) return null;
   const all = (await PDFModel.find({}, { slug: 1 }).lean()) as unknown as { slug: string }[];
   const requests = await requestCounts(all.map((x) => x.slug));

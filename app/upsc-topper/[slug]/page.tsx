@@ -5,7 +5,7 @@ import { TopperModel } from "@/models/topper.model";
 import { getAllIndexedToppers, getTopperBySlug } from "@/services/topper.service";
 import { topperImageSrc } from "@/lib/utils";
 import { PRODUCTS } from "@/lib/store-products";
-import { displayName, fmt, freeCopiesOf, isComplete, isPlaceholder, paperStats, previewFor, subjectOf, totalOf, type LeanTopper } from "@/lib/topper-stats";
+import { displayName, fmt, freeCopiesOf, isComplete, isPlaceholder, paperStats, subjectOf, totalOf, type LeanTopper } from "@/lib/topper-stats";
 import BrandShell from "@/components/brand/BrandShell";
 import { FreeDownloadLeadModel } from "@/models/free-download-lead.model";
 import { Header, Sidebar } from "./_components/Profile";
@@ -18,8 +18,8 @@ import type { PickItem } from "@/components/brand/ComparePicker";
 import Link from "next/link";
 import { getRelatedToppers, getToppersByRank, getToppersByYear } from "@/services/topper.service";
 import { FreeDownloadSection } from "@/components/topper/FreeDownloadSection";
-import AnswerCopyPreview from "@/components/topper/AnswerCopyPreview";
 import { TopperLeadCapture } from "@/components/topper/TopperLeadCapture";
+import AnswerCopyPreview from "@/components/topper/AnswerCopyPreview";
 import { copyFor } from "@/lib/ai/answer-copies";
 import InterviewPackPromo from "@/components/store/InterviewPackPromo";
 import { marksheetPageFor } from "@/lib/marksheet-pages";
@@ -167,15 +167,17 @@ export default async function TopperPage({ params }: Props) {
   const optionalScore = (m.optional1 || 0) + (m.optional2 || 0);
 
   // Answer copy facts for the result card, sidebar and sticky bar.
-  const pdfs = freeCopiesOf(me);
-  const preview = previewFor(topper.slug);
   const comp = PRODUCTS.find((p) => p.slug === "answer-copies-compilation" && !p.comingSoon);
   const booklets = comp?.specs?.find((s) => s.label === "Answer Sheets")?.value;
   const compilation = comp
     ? { href: `/store/${comp.slug}`, title: comp.title, price: comp.price, image: comp.image ?? null, detail: `${booklets ? `${booklets} handwritten booklets` : comp.tagline}, one-time download` }
     : null;
-  const copyLabel = "Download free copy";
-  const copyNote = requests > 0 ? `${fmt(requests)} aspirants have requested this copy` : pdfs.length || preview ? "Free sample, sent by email" : "Free sample, sent by email";
+  // Honest label: only offer a download when we actually hold this topper's copy.
+  const hasCopy = !!(topper.freeAnswerCopyUrls?.length || topper.freeAnswerCopyUrl);
+  const copyLabel = hasCopy ? "Download free copy" : "Notify me when it\u2019s available";
+  const copyNote = hasCopy
+    ? requests > 0 ? `${fmt(requests)} aspirants have requested this copy` : "Free copy, sent by email"
+    : requests > 0 ? `${fmt(requests)} aspirants are waiting for it` : "We'll email you when we get it";
 
   const insights: string[] = topper.insights ?? [];
 
@@ -210,27 +212,7 @@ export default async function TopperPage({ params }: Props) {
   const FILLER = /(covered|detailed|described|explained|mentioned|outlined) (above|in|on)\b|(strategy|preparation) section|section above/i;
   const realFaqs = (topper.faqs || []).filter((f: { question: string; answer: string }) => f?.question && f?.answer && !FILLER.test(f.answer)).slice(0, 5);
   const dbFaqs: QA[] = realFaqs.map((f: { question: string; answer: string }) => ({ q: f.question, a: f.answer }));
-  const faqs: QA[] = [
-    ...dbFaqs,
-    { q: `What was ${fullName}'s UPSC rank?`, a: `AIR ${topper.rank} in UPSC CSE ${topper.year}.` },
-    ...(topper.optionalSubject ? [{ q: `What was ${fullName}'s optional subject?`, a: `${topper.optionalSubject}.` }] : []),
-    { q: `What were ${fullName}'s total marks?`, a: `${m.total} marks out of 2025.` },
-    { q: `Can I download ${fullName}'s answer copy?`, a: `Yes — enter your email on this page and we'll send a free sample. The full set (50+ copies) is in the <a href="/store" class="text-brand font-semibold no-underline hover:underline">store</a>.` },
-  ];
-
   // Structured data — original schemas.
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
-      ...realFaqs.map((f: { question: string; answer: string }) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
-      { "@type": "Question", name: `What was ${fullName}'s UPSC rank?`, acceptedAnswer: { "@type": "Answer", text: `${fullName} secured AIR ${topper.rank} in UPSC CSE ${topper.year}.` } },
-      ...(topper.optionalSubject ? [{ "@type": "Question", name: `What was ${fullName}'s optional subject?`, acceptedAnswer: { "@type": "Answer", text: `${topper.firstName} chose ${topper.optionalSubject} as the optional subject for UPSC CSE ${topper.year}.` } }] : []),
-      { "@type": "Question", name: `What were ${fullName}'s total marks in UPSC?`, acceptedAnswer: { "@type": "Answer", text: `${fullName} scored a total of ${m.total} marks in UPSC CSE ${topper.year}.` } },
-      { "@type": "Question", name: `Can I download ${fullName}'s answer copy PDF?`, acceptedAnswer: { "@type": "Answer", text: `Yes. Get a free sample answer copy of ${fullName} by entering your email — we will send the download link instantly. The full set is in the store — Starting at ₹199.` } },
-    ],
-    speakable: { "@type": "SpeakableSpecification", cssSelector: [".faq-section"] },
-  };
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -291,6 +273,33 @@ export default async function TopperPage({ params }: Props) {
     { label: "Essay", value: m.essay },
   ].filter((p) => (p.value || 0) > 0).sort((a, b) => (b.value || 0) - (a.value || 0));
 
+  // ── AI-search layer: one fact list feeds the visible FAQ, the FAQPage schema and the quick-answer block. ──
+  const pct = (n?: number) => (n || 0);
+  const optTotal = optionalScore;
+  const quickAnswer = [
+    `${fullName} secured All India Rank ${topper.rank} in UPSC CSE ${topper.year}${topper.optionalSubject ? ` with ${topper.optionalSubject} as the optional subject` : ""}`,
+    m.total ? `, scoring ${m.total} out of 2025 marks${m.written && m.interview ? ` (${m.written}/1750 in the written Mains and ${m.interview}/275 in the interview)` : ""}.` : ".",
+    strong.length >= 2 ? ` ${strong[0].label} was the highest-scoring paper (${strong[0].value} marks).` : "",
+    hasCopy ? ` A free answer copy PDF is available on this page.` : "",
+  ].join("");
+
+  const factFaqs: QA[] = [
+    { q: `What was ${fullName}'s UPSC rank and total marks?`, a: `${fullName} secured AIR ${topper.rank} in UPSC CSE ${topper.year}${m.total ? ` with ${m.total} marks out of 2025` : ""}${topper.optionalSubject ? `, taking ${topper.optionalSubject} as the optional subject` : ""}.` },
+    ...(paperRows.length >= 3 ? [{ q: `What were ${fullName}'s paper-wise marks in UPSC Mains ${topper.year}?`, a: `${paperRows.map((r) => `${r.label}: ${r.value}`).join(", ")}${m.written ? `. Written total: ${m.written}/1750` : ""}${m.interview ? `, interview: ${m.interview}/275` : ""}.` }] : []),
+    ...(m.interview ? [{ q: `How many marks did ${fullName} get in the UPSC interview?`, a: `${fullName} scored ${m.interview} out of 275 in the UPSC Personality Test (interview) for CSE ${topper.year}.` }] : []),
+    ...(optTotal > 0 && topper.optionalSubject ? [{ q: `How many marks did ${fullName} score in ${topper.optionalSubject} optional?`, a: `${optTotal} out of 500 in ${topper.optionalSubject} (Paper 1: ${pct(m.optional1)}, Paper 2: ${pct(m.optional2)}).` }] : []),
+    ...(strong.length >= 2 ? [{ q: `Which paper did ${fullName} score highest in?`, a: `${strong[0].label} with ${strong[0].value} marks. The lowest among GS and Essay papers was ${strong[strong.length - 1].label} with ${strong[strong.length - 1].value} marks.` }] : []),
+    ...(topper.strategy ? [{ q: `How did ${fullName} prepare for UPSC?`, a: `The "How ${topper.firstName} Prepared for UPSC" section on this page covers ${topper.firstName}'s Prelims, Mains${topper.optionalSubject ? `, ${topper.optionalSubject} optional` : ""} and interview strategy, with the resources used.` }] : []),
+    { q: `Can I download ${fullName}'s answer copy PDF?`, a: hasCopy ? `Yes. Enter your email on this page and we will send a free sample of ${fullName}'s answer copy. The full set of 50+ topper copies is available in the store.` : `${fullName}'s copy is not available yet. Enter your email on this page and we will notify you when it is added. The full set of 50+ other topper copies is in the store.` },
+  ];
+  const faqs: QA[] = [...dbFaqs, ...factFaqs].slice(0, 12);
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    speakable: { "@type": "SpeakableSpecification", cssSelector: [".quick-answer", ".faq-section"] },
+  };
+
   return (
     <BrandShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
@@ -318,6 +327,12 @@ export default async function TopperPage({ params }: Props) {
               summary: topper.bio || "",
             }}
           />
+
+          <section aria-label="Quick answer" className="quick-answer mt-8 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--line-2)] sm:p-6">
+            <p className="text-s font-bold text-[var(--accent)]">Quick answer</p>
+            <p className="mt-2 max-w-[48rem] text-m leading-[1.7] text-[var(--ink)]">{quickAnswer}</p>
+          </section>
+
 
           <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
             <div className="min-w-0 space-y-14">
@@ -379,7 +394,7 @@ export default async function TopperPage({ params }: Props) {
               <AnswerCopyPreview topper={{ slug: topper.slug, firstName: topper.firstName, lastName: topper.lastName, rank: topper.rank, year: topper.year, optionalSubject: topper.optionalSubject, marks: { essay: m.essay, total: m.total } }} inCompilation={!!copyFor(fullName)} />
 
               {/* FREE ANSWER COPY */}
-              <TopperLeadCapture topperName={fullName} topperSlug={topper.slug} hasCopy={!!(topper.freeAnswerCopyUrls?.length || topper.freeAnswerCopyUrl)} />
+              <TopperLeadCapture topperName={fullName} topperSlug={topper.slug} hasCopy={hasCopy} />
 
               {/* INSIGHTS */}
               {insights.length > 0 && (

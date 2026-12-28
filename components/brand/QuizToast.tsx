@@ -12,12 +12,12 @@ import { track } from "@/lib/track";
  * it never comes back on this browser.
  *
  * Not shown where someone is already doing something that matters: the store, checkout, the free
- * copy and free material forms, downloads, the quiz itself and the admin area.
+ * copy and free material forms, topper pages, downloads, the quiz itself and the admin area.
  */
 const KEY = "upn-quiz-toast"; // "seen" while waiting for a decision, "done" once handled
 const QUIZ_KEY = "upn-quiz-v1";
 const DELAY_MS = 20_000;
-const SKIP = [/^\/quiz/, /^\/store/, /^\/free/, /^\/admin/, /^\/download/, /^\/get/, /^\/unsubscribe/, /^\/requests/, /^\/api/, /^\/ask/];
+const SKIP = [/^\/quiz/, /^\/store/, /^\/free/, /^\/admin/, /^\/download/, /^\/get/, /^\/unsubscribe/, /^\/requests/, /^\/api/, /^\/ask/, /^\/interview-practice/, /^\/upsc-topper/, /^\/toppers/];
 
 function read(key: string): string | null {
   try {

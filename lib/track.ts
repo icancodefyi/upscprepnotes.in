@@ -82,9 +82,10 @@ function enabled() {
   return true;
 }
 
-function read(store: Storage | undefined, key: string): Record<string, string> | undefined {
+/** Browsers that block storage throw as soon as `window.localStorage` is touched, so it is only touched inside the try. */
+function read(kind: "session" | "local", key: string): Record<string, string> | undefined {
   try {
-    const v = store?.getItem(key);
+    const v = (kind === "session" ? window.sessionStorage : window.localStorage).getItem(key);
     return v ? JSON.parse(v) : undefined;
   } catch {
     return undefined;
@@ -106,7 +107,7 @@ export function captureAttribution() {
     if (!sessionStorage.getItem("_tutm")) {
       sessionStorage.setItem("_tutm", JSON.stringify({ ...found, landing, ...(referrer ? { referrer } : {}) }));
     } else if (Object.keys(found).length) {
-      sessionStorage.setItem("_tutm", JSON.stringify({ ...read(sessionStorage, "_tutm"), ...found }));
+      sessionStorage.setItem("_tutm", JSON.stringify({ ...read("session", "_tutm"), ...found }));
     }
     if (!localStorage.getItem("_tfirst")) {
       localStorage.setItem("_tfirst", JSON.stringify({ ...found, landing, ...(referrer ? { referrer } : {}), at: new Date().toISOString().slice(0, 10) }));
@@ -162,8 +163,8 @@ export function flush(beacon = false) {
       visitorId: getVisitorId(),
       sessionId: getSessionId(),
       referrer: document.referrer || "",
-      utm: read(sessionStorage, "_tutm"),
-      firstTouch: read(localStorage, "_tfirst"),
+      utm: read("session", "_tutm"),
+      firstTouch: read("local", "_tfirst"),
       screen: { w: window.innerWidth, h: window.innerHeight },
       lang: navigator.language,
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone,

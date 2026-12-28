@@ -24,6 +24,8 @@ const orderSchema = new Schema(
     /** Who started this checkout (from our tracker), so a pending order can be matched to what that visitor did. */
     visitorId: { type: String },
     sessionId: { type: String },
+    /** Everything the tracker recorded for this buyer before payment (same visitor, session or email), frozen at purchase time. */
+    journey: { type: [Schema.Types.Mixed], default: [] },
     /** What happened in the payment window, newest last (kept to the last 10). */
     payAttempts: [{ at: { type: Date, default: Date.now }, kind: { type: String, enum: ["failed", "dismissed"] }, reason: { type: String }, _id: false }],
     /** Why they left, chosen with one tap from the reminder email. Once set, no more reminders are sent. */
