@@ -111,8 +111,7 @@ function HeroOffer({ p, kind }: { p: Promo; kind: string }) {
         </span>
       )}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[11.5px] font-bold uppercase tracking-wide" style={{ color: C.blue }}>{p.kicker}</span>
-        <span className="mt-0.5 block text-[17px] font-bold leading-snug sm:text-[21px]" style={{ color: C.ink }}>{p.title}</span>
+        <span className="block text-[17px] font-bold leading-snug sm:text-[21px]" style={{ color: C.ink }}>{p.title}</span>
         <span className="mt-0.5 line-clamp-2 block text-[13.5px] leading-snug sm:text-[15px]" style={{ color: C.ink2 }}>{p.body}</span>
         <span className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2">
           <span className="text-[20px] font-bold" style={{ color: C.ink }}>{price}</span>

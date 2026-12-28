@@ -165,6 +165,7 @@ export default function PayButton({
       const reason = err instanceof Error ? err.message : "unknown";
       posthog.capture("checkout_failed", { item_slugs: slugs, total_amount: amount, tracking, status, reason });
       track("checkout_failed", { items: slugs, amount, tracking, status, reason });
+      flush();
       setError(
         reason.startsWith("Payment could not") || reason.includes("payment window")
           ? reason

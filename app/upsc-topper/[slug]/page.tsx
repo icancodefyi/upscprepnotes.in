@@ -329,16 +329,10 @@ export default async function TopperPage({ params }: Props) {
           />
 
           <section aria-label="Quick answer" className="quick-answer mt-8 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--line-2)] sm:p-6">
-            <p className="text-s font-bold uppercase tracking-wide text-[var(--accent)]">Quick answer</p>
+            <p className="text-s font-bold text-[var(--accent)]">Quick answer</p>
             <p className="mt-2 max-w-[48rem] text-m leading-[1.7] text-[var(--ink)]">{quickAnswer}</p>
           </section>
 
-          {compilation && (
-            <Link href={compilation.href} data-track="topper-top-strip" className="mt-3 flex items-center justify-between gap-3 rounded-[16px] bg-[var(--accent-soft)] px-4 py-2.5 text-s text-[var(--ink-2)] hover:shadow-[0_0_0_1px_var(--accent)]">
-              <span className="min-w-0 truncate"><b className="text-[var(--ink)]">Real topper answer copies</b> · {compilation.detail} · <b className="text-[var(--ink)]">{`₹${compilation.price}`}</b></span>
-              <span className="shrink-0 font-bold text-[var(--accent)]">See inside →</span>
-            </Link>
-          )}
 
           <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
             <div className="min-w-0 space-y-14">

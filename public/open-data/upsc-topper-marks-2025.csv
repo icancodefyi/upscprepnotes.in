@@ -2,11 +2,100 @@ firstName,lastName,rank,year,optionalSubject,essay,gs1,gs2,gs3,gs4,optional1,opt
 Anuj,Agnihotri,1,2025,Medical Science,108,111,127,103,126,142,150,867,204,1071,anuj-agnihotri-rank-1-2025
 Rajeshwari,Suve M,2,2025,Sociology,,,,,,150,143,865,202,1067,rajeshwari-suve-m-rank-2-2025
 Akansh,Dhull,3,2025,Commerce & Accountancy,119,117,129,98,134,136,131,864,193,1057,akansh-dhull-rank-3-2025
-Raghav,Jhunjhunwala,4,2025,Economics,,,,,,,,,,1042,raghav-jhunjhunwala-rank-4-2025
-Ishan,Bhatnagar,5,2025,Sociology,,,,,,,,,,1038,ishan-bhatnagar-rank-5-2025
-Zinnia,Aurora,6,2025,PSIR,,,,,,,,,,1037,zinnia-aurora-rank-6-2025
-A R,Rajah Mohaideen,7,2025,Anthropology,,,,,,,,,,1035,a-r-rajah-mohaideen-rank-7-2025
-Pakshal,Secretry,8,2025,Economics,,,,,,,,,,1035,pakshal-secretry-rank-8-2025
-Astha,Jain,9,2025,PSIR,,,,,,,,,,1033,astha-jain-rank-9-2025
-Ujjwal,Priyank,10,2025,Sociology,,,,,,,,,,1033,ujjwal-priyank-rank-10-2025
+Raghav,Jhunjhunwala,4,2025,Economics,,,,,,,,847,195,1042,raghav-jhunjhunwala-rank-4-2025
+Ishan,Bhatnagar,5,2025,Sociology,,,,,,,,823,215,1038,ishan-bhatnagar-rank-5-2025
+Zinnia,Aurora,6,2025,PSIR,,,,,,,,822,215,1037,zinnia-aurora-rank-6-2025
+A R,Rajah Mohaideen,7,2025,Anthropology,,,,,,,,834,201,1035,a-r-rajah-mohaideen-rank-7-2025
+Pakshal,Secretry,8,2025,Economics,,,,,,,,837,198,1035,pakshal-secretry-rank-8-2025
+Astha,Jain,9,2025,PSIR,,,,,,,,835,198,1033,astha-jain-rank-9-2025
+Ujjwal,Priyank,10,2025,Sociology,,,,,,,,846,187,1033,ujjwal-priyank-rank-10-2025
+Yashaswi,Raj Vardhan,11,2025,Public Administration,0,0,0,0,0,0,0,823,209,1032,yashaswi-raj-vardhan-rank-11-2025
+Akshit,Bhardwaj,12,2025,Mathematics,0,0,0,0,0,0,0,841,190,1031,akshit-bhardwaj-rank-12-2025
+Ananya,Sharma,13,2025,Sociology,0,0,0,0,0,0,0,822,206,1028,ananya-sharma-rank-13-2025
+Surabhi,Yadav,14,2025,,0,0,0,0,0,0,0,862,165,1027,surabhi-yadav-rank-14-2025
 Banna,Venkatesh,15,2025,Geography,0,0,0,0,0,0,0,838,185,1023,banna-venkatesh-rank-15-2025
+Monika,Srivastava,16,2025,,0,0,0,0,0,0,0,819,206,1025,monika-srivastava-rank-16-2025
+Chitwan,Jain,17,2025,Philosophy,0,0,0,0,0,0,0,850,175,1025,chitwan-jain-rank-17-2025
+Sruthii,R,18,2025,Sociology,0,0,0,0,0,0,0,825,200,1025,sruthii-r-rank-18-2025
+Nisar,Dishant Amrutlal,19,2025,Political Science & International Relations,0,0,0,0,0,0,0,815,209,1024,nisar-dishant-amrutlal-rank-19-2025
+Ravi,Raaz,20,2025,,0,0,0,0,0,0,0,823,201,1024,ravi-raaz-rank-20-2025
+Shubham,Singh,21,2025,,0,0,0,0,0,0,0,837,187,1024,shubham-singh-rank-21-2025
+Geetika,Arora,22,2025,,0,0,0,0,0,0,0,831,192,1023,geetika-arora-rank-22-2025
+Jeenu,Sri Jaswanth Chandra,23,2025,,0,0,0,0,0,0,0,832,191,1023,jeenu-sri-jaswanth-chandra-rank-23-2025
+Ifra,Shams Ansari,24,2025,,0,0,0,0,0,0,0,813,209,1022,ifra-shams-ansari-rank-24-2025
+Bhavika,Chopra,25,2025,,0,0,0,0,0,0,0,829,193,1022,bhavika-chopra-rank-25-2025
+Ishita,Sharma,26,2025,,0,0,0,0,0,0,0,806,215,1021,ishita-sharma-rank-26-2025
+Vikas,,27,2025,,0,0,0,0,0,0,0,831,190,1021,vikas-rank-27-2025
+Prachi,Honey,28,2025,,0,0,0,0,0,0,0,820,201,1021,prachi-honey-rank-28-2025
+Nabiya,Parvez,29,2025,,0,0,0,0,0,0,0,835,185,1020,nabiya-parvez-rank-29-2025
+Nikita,Verma,30,2025,,0,0,0,0,0,0,0,830,190,1020,nikita-verma-rank-30-2025
+Aryan,Yadav,31,2025,,0,0,0,0,0,0,0,855,165,1020,aryan-yadav-rank-31-2025
+Utkarsh,,32,2025,,0,0,0,0,0,0,0,852,167,1019,utkarsh-rank-32-2025
+Mayank,Purohit,33,2025,,0,0,0,0,0,0,0,829,190,1019,mayank-purohit-rank-33-2025
+Nancy,Singh,34,2025,,0,0,0,0,0,0,0,853,165,1018,nancy-singh-rank-34-2025
+Vaibhavi,Agrawal,35,2025,,0,0,0,0,0,0,0,823,195,1018,vaibhavi-agrawal-rank-35-2025
+Deepali,Mahto,36,2025,,0,0,0,0,0,0,0,817,200,1017,deepali-mahto-rank-36-2025
+Sakshi,Jain,37,2025,,0,0,0,0,0,0,0,816,201,1017,sakshi-jain-rank-37-2025
+Deepanshu,Jindal,38,2025,,0,0,0,0,0,0,0,818,198,1016,deepanshu-jindal-rank-38-2025
+Rohin,Kumar,39,2025,,0,0,0,0,0,0,0,851,165,1016,rohin-kumar-rank-39-2025
+Diksha,Rai,40,2025,,0,0,0,0,0,0,0,840,175,1015,diksha-rai-rank-40-2025
+Sudipa,Dutta,41,2025,,0,0,0,0,0,0,0,825,190,1015,sudipa-dutta-rank-41-2025
+Apurva,Verma,42,2025,,0,0,0,0,0,0,0,818,197,1015,apurva-verma-rank-42-2025
+Rupal,Jaiswal,43,2025,,0,0,0,0,0,0,0,816,198,1014,rupal-jaiswal-rank-43-2025
+Deeksha,Chourasiya,44,2025,,0,0,0,0,0,0,0,816,198,1014,deeksha-chourasiya-rank-44-2025
+Priya,Singh Chauhan,45,2025,,0,0,0,0,0,0,0,823,191,1014,priya-singh-chauhan-rank-45-2025
+Shambhavi,Tiwari,46,2025,,0,0,0,0,0,0,0,823,190,1013,shambhavi-tiwari-rank-46-2025
+Preeti,Chauhan,47,2025,,0,0,0,0,0,0,0,843,170,1013,preeti-chauhan-rank-47-2025
+Aniket,Ranjan,48,2025,,0,0,0,0,0,0,0,829,184,1013,aniket-ranjan-rank-48-2025
+Tarun,Kumar Yadav,49,2025,,0,0,0,0,0,0,0,846,167,1013,tarun-kumar-yadav-rank-49-2025
+Ishitwa,Anand,50,2025,,0,0,0,0,0,0,0,796,215,1011,ishitwa-anand-rank-50-2025
+Rasneet,Kaur,51,2025,,0,0,0,0,0,0,0,811,200,1011,rasneet-kaur-rank-51-2025
+Shubhankar,,52,2025,,0,0,0,0,0,0,0,816,195,1011,shubhankar-rank-52-2025
+Kiran,Kamate,53,2025,,0,0,0,0,0,0,0,816,195,1011,kiran-kamate-rank-53-2025
+Prateek,Mudgal,54,2025,,0,0,0,0,0,0,0,807,204,1011,prateek-mudgal-rank-54-2025
+Gudelli,Srujana,55,2025,,0,0,0,0,0,0,0,840,171,1011,gudelli-srujana-rank-55-2025
+Samiksha,Dwivedi,56,2025,,0,0,0,0,0,0,0,825,185,1010,samiksha-dwivedi-rank-56-2025
+Sreeja,J S,57,2025,,0,0,0,0,0,0,0,800,209,1009,sreeja-j-s-rank-57-2025
+Mohit,Gupta,58,2025,,0,0,0,0,0,0,0,807,201,1008,mohit-gupta-rank-58-2025
+Prachi,Panwar,59,2025,,0,0,0,0,0,0,0,806,202,1008,prachi-panwar-rank-59-2025
+Ananya,Rana,60,2025,,0,0,0,0,0,0,0,823,185,1008,ananya-rana-rank-60-2025
+Alase,Hrishikesh Rajendra,61,2025,,0,0,0,0,0,0,0,804,204,1008,alase-hrishikesh-rajendra-rank-61-2025
+Tejaswini,Singh,62,2025,,0,0,0,0,0,0,0,782,225,1007,tejaswini-singh-rank-62-2025
+Animesh,Jain,63,2025,,0,0,0,0,0,0,0,792,215,1007,animesh-jain-rank-63-2025
+Jayant,Garg,64,2025,,0,0,0,0,0,0,0,807,200,1007,jayant-garg-rank-64-2025
+Rakhi,,65,2025,,0,0,0,0,0,0,0,817,190,1007,rakhi-rank-65-2025
+Minal,Negi,66,2025,,0,0,0,0,0,0,0,822,185,1007,minal-negi-rank-66-2025
+Vishwajeet,Gupta,67,2025,,0,0,0,0,0,0,0,823,184,1007,vishwajeet-gupta-rank-67-2025
+Aditya,Narayan H,68,2025,,0,0,0,0,0,0,0,836,171,1007,aditya-narayan-h-rank-68-2025
+Anuj,Pant,69,2025,,0,0,0,0,0,0,0,826,180,1006,anuj-pant-rank-69-2025
+Devendra,Lamba,70,2025,,0,0,0,0,0,0,0,806,200,1006,devendra-lamba-rank-70-2025
+Devyanshi,Kaura,71,2025,,0,0,0,0,0,0,0,808,198,1006,devyanshi-kaura-rank-71-2025
+Kanishak,Aggarwal,72,2025,,0,0,0,0,0,0,0,813,193,1006,kanishak-aggarwal-rank-72-2025
+Aakash,Om Trivedi,73,2025,,0,0,0,0,0,0,0,805,201,1006,aakash-om-trivedi-rank-73-2025
+Harsh,Nehara,74,2025,,0,0,0,0,0,0,0,851,155,1006,harsh-nehara-rank-74-2025
+Rahul,Shekhar,75,2025,,0,0,0,0,0,0,0,830,175,1005,rahul-shekhar-rank-75-2025
+Sunawardeep,Singh Masoun,76,2025,,0,0,0,0,0,0,0,808,196,1004,sunawardeep-singh-masoun-rank-76-2025
+Devansh,Gupta,77,2025,,0,0,0,0,0,0,0,804,200,1004,devansh-gupta-rank-77-2025
+Mansi,Gupta,78,2025,,0,0,0,0,0,0,0,803,201,1004,mansi-gupta-rank-78-2025
+Priyanka,Choudhary,79,2025,,0,0,0,0,0,0,0,814,190,1004,priyanka-choudhary-rank-79-2025
+Piyush,Jain,80,2025,,0,0,0,0,0,0,0,850,154,1004,piyush-jain-rank-80-2025
+Hardik,Garg,81,2025,,0,0,0,0,0,0,0,814,190,1004,hardik-garg-rank-81-2025
+Sandeep,Badad,82,2025,,0,0,0,0,0,0,0,819,185,1004,sandeep-badad-rank-82-2025
+Gaurav,Chopra,83,2025,,0,0,0,0,0,0,0,818,185,1003,gaurav-chopra-rank-83-2025
+Srajit,Kumar,84,2025,,0,0,0,0,0,0,0,793,210,1003,srajit-kumar-rank-84-2025
+Isha,Barak,85,2025,,0,0,0,0,0,0,0,802,200,1002,isha-barak-rank-85-2025
+Puru,Dubey,86,2025,,0,0,0,0,0,0,0,793,209,1002,puru-dubey-rank-86-2025
+Sayali,Bhika Pagar,87,2025,,0,0,0,0,0,0,0,820,182,1002,sayali-bhika-pagar-rank-87-2025
+Deeksha,Patkar,88,2025,,0,0,0,0,0,0,0,801,201,1002,deeksha-patkar-rank-88-2025
+Sonali,Jha,89,2025,,0,0,0,0,0,0,0,832,170,1002,sonali-jha-rank-89-2025
+Maurvie,Tiwari,90,2025,,0,0,0,0,0,0,0,820,182,1002,maurvie-tiwari-rank-90-2025
+Twinkle,Arora,91,2025,,0,0,0,0,0,0,0,786,215,1001,twinkle-arora-rank-91-2025
+Garima,Singh,92,2025,,0,0,0,0,0,0,0,806,195,1001,garima-singh-rank-92-2025
+Aakriti,,93,2025,,0,0,0,0,0,0,0,789,212,1001,aakriti-rank-93-2025
+Suyash,Dwivedi,94,2025,,0,0,0,0,0,0,0,789,212,1001,suyash-dwivedi-rank-94-2025
+Hassan,Khan,95,2025,,0,0,0,0,0,0,0,826,175,1001,hassan-khan-rank-95-2025
+Kashish,Kalra,96,2025,,0,0,0,0,0,0,0,817,184,1001,kashish-kalra-rank-96-2025
+Yashvi,Jain,97,2025,,0,0,0,0,0,0,0,830,171,1001,yashvi-jain-rank-97-2025
+Aditya,Mathur,98,2025,,0,0,0,0,0,0,0,785,215,1000,aditya-mathur-rank-98-2025
+Devyanshi,Verma,99,2025,,0,0,0,0,0,0,0,796,204,1000,devyanshi-verma-rank-99-2025
+Sattwik,Satyakam Devta,100,2025,,0,0,0,0,0,0,0,813,187,1000,sattwik-satyakam-devta-rank-100-2025

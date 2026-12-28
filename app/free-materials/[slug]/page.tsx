@@ -15,7 +15,7 @@ import {
   generateEditorialContent,
 } from "@/lib/pdf-content";
 import BrandShell from "@/components/brand/BrandShell";
-import { ProductCard, SponsorSlot } from "@/components/brand/AdRail";
+import { SponsorSlot } from "@/components/brand/AdRail";
 import { PITCH, productForMaterial } from "@/lib/rail";
 import { getProductBySlug } from "@/lib/store-products";
 import Toc from "@/components/brand/Toc";
@@ -56,6 +56,14 @@ const V2_SLUGS = new Set([
 function originalSlug(slug: string): string {
   return slug.endsWith("-v2") ? slug.slice(0, -3) : slug;
 }
+
+/** Free material we do hold, offered on pages whose own file is missing. */
+const ALTERNATIVES: Record<string, string[]> = {
+  "vision-ias-monthly-current-affairs-magazine": ["raus-ias-focus-magazine-pdf", "yojana-magazine-monthly-pdf", "kurukshetra-magazine-monthly-pdf"],
+  "answer-writing-manual-srushti-deshmukh": ["fundamentals-of-essay-answer-writing-book"],
+};
+const HAS_FILE = { $or: [{ "resources.0": { $exists: true } }, { downloadUrl: { $nin: ["", null] } }, { imagekitUrl: { $nin: ["", null] } }] };
+const hasFile = (p: { resources?: unknown[]; downloadUrl?: string; imagekitUrl?: string }) => !!(p.resources?.length || p.downloadUrl || p.imagekitUrl);
 
 const V2_EXTRA_CONTENT: Record<string, string[]> = {
   "vision-ias-test-series-2026-v2": [
@@ -102,14 +110,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const pdf = await PDFModel.findOne({ slug: dbSlug }).lean();
   if (!pdf) return { title: "PDF Not Found" };
   const p = pdf as unknown as Parameters<typeof generateWhatsIncluded>[0] & { title: string };
-  const metaDesc = generateWhatsIncluded(p).slice(0, 160);
+  const available = hasFile(pdf as Parameters<typeof hasFile>[0]);
+  const metaDesc = available
+    ? generateWhatsIncluded(p).slice(0, 160)
+    : `We don't have a file for ${p.title} right now. See the similar free UPSC material you can download instead.`.slice(0, 160);
   return {
-    title: `${p.title} — Free PDF Download`,
+    title: available ? `${p.title} — Free PDF Download` : p.title,
     description: metaDesc,
     robots: { index: isV2 },
     alternates: { canonical: `https://upscprepnotes.in/free-materials/${slug}` },
     openGraph: {
-      title: `${p.title} — Free Download`,
+      title: available ? `${p.title} — Free Download` : p.title,
       description: metaDesc,
       url: `https://upscprepnotes.in/free-materials/${slug}`,
       images: [{ url: "/og/default.png", width: 1200, height: 630 }],
@@ -139,6 +150,8 @@ export default async function PDFDetailPage({ params }: Props) {
   const { meta: c, raw: p, files } = data;
   // One file: the download sits in the header and there is no file list section.
   const single = files.length === 1;
+  // A few records never had a file. Those pages say so and point to similar material instead of showing a form that can't work.
+  const available = files.some((f) => f.downloadUrl);
   const sectionMap = new Map<string, number>();
   for (const f of files) sectionMap.set(f.section || "Files", (sectionMap.get(f.section || "Files") ?? 0) + 1);
   const sections = [...sectionMap];
@@ -158,8 +171,10 @@ export default async function PDFDetailPage({ params }: Props) {
     { q: `Is ${p.title} free to download?`, a: `Yes. ${p.title} is free to download as a PDF${fsz ? ` (${fsz})` : ""}.` },
     ...(p.brand ? [{ q: `Who publishes ${p.title}?`, a: `${p.title} is published by ${p.brand}. UPSCPrepNotes is not affiliated with the publisher; this page links the material for aspirants' convenience.` }] : []),
   ];
-  const faqs = [...factFaqs, ...generateFAQs(p as never)].slice(0, 8);
-  const quickAnswer = `${p.title} is a free UPSC ${catLabel} resource${p.brand ? ` by ${p.brand}` : ""}${fileCount ? `, with ${fileCount} PDF file${fileCount !== 1 ? "s" : ""} available to download` : ""}${pg ? ` (${pg} pages)` : ""}. Free to download as a PDF; no payment needed.`;
+  const faqs = available
+    ? [...factFaqs, ...generateFAQs(p as never)].slice(0, 8)
+    : [{ q: `Can I download ${p.title} here?`, a: `Not right now. We don't have a file for ${p.title}. This page lists similar free UPSC material you can download instead.` }, ...factFaqs.slice(2).map((f) => ({ q: f.q, a: `${p.title} is published by ${p.brand}. UPSCPrepNotes is not affiliated with the publisher.` }))];
+  const quickAnswer = !available ? `We don't have a file for ${p.title} right now, so there is nothing to download on this page. The similar material listed here is free and ready to download.` : `${p.title} is a free UPSC ${catLabel} resource${p.brand ? ` by ${p.brand}` : ""}${fileCount ? `, with ${fileCount} PDF file${fileCount !== 1 ? "s" : ""} available to download` : ""}${pg ? ` (${pg} pages)` : ""}. Free to download as a PDF; no payment needed.`;
   const editorial = generateEditorialContent(p as never);
   const v2Content = V2_EXTRA_CONTENT[slug];
   const meta = CATEGORY_META[p.category] || CATEGORY_META.other;
@@ -167,7 +182,14 @@ export default async function PDFDetailPage({ params }: Props) {
 
   // Related: same category, newest first (original query).
   await connectDB();
-  const related = (await PDFModel.find({ category: p.category, slug: { $ne: p.slug } }).sort({ createdAt: -1 }).limit(6).lean()) as unknown as { _id: string; slug: string; title: string; brand?: string; description?: string }[];
+  const related = (await PDFModel.find({ category: p.category, slug: { $ne: p.slug }, ...HAS_FILE }).sort({ createdAt: -1 }).limit(6).lean()) as unknown as { _id: string; slug: string; title: string; brand?: string; description?: string }[];
+
+  const altSlugs = ALTERNATIVES[p.slug] ?? [];
+  const alternatives = available
+    ? []
+    : ((await PDFModel.find({ slug: { $in: altSlugs }, ...HAS_FILE }, { slug: 1, title: 1 }).lean()) as unknown as { slug: string; title: string }[])
+        .sort((a, b) => altSlugs.indexOf(a.slug) - altSlugs.indexOf(b.slug))
+        .concat(altSlugs.length ? [] : related.slice(0, 3));
 
   // If the collection is about an optional, link that optional's hub and its highest-scoring toppers.
   const opt = OPTIONALS.find((o) => o.match.test(`${c.title} ${c.brand} ${c.tags.join(" ")}`));
@@ -179,16 +201,16 @@ export default async function PDFDetailPage({ params }: Props) {
     : [];
   const optHref = opt ? `/optional/${optionalSlug(opt.subject)}` : null;
 
-  // The product this page promotes: card under the download on phones, in the sidebar on wide screens, and the offer at the end.
+  // The one product this page promotes, in a single offer after the download.
   const promoSlug = productForMaterial(p.category);
   const promo = getProductBySlug(promoSlug);
   const promoPitch = promo ? PITCH[promo.slug] : undefined;
 
   const toc = [
-    { id: "whats-included", label: "What’s Included" },
-    { id: "about", label: "About This Resource" },
-    { id: "how-to-use", label: "How to Use This for UPSC Prep" },
-    ...(single ? [] : [{ id: "files", label: "Resources" }]),
+    ...(available ? [{ id: "whats-included", label: "What’s Included" }] : []),
+    ...(available || v2Content ? [{ id: "about", label: "About This Resource" }] : []),
+    ...(available ? [{ id: "how-to-use", label: "How to Use This for UPSC Prep" }] : []),
+    ...(single || !available ? [] : [{ id: "files", label: "Resources" }]),
     ...(faqs.length ? [{ id: "faq", label: "Frequently Asked Questions" }] : []),
     ...(related.length ? [{ id: "more", label: `More ${meta.label}` }] : []),
   ];
@@ -245,7 +267,24 @@ export default async function PDFDetailPage({ params }: Props) {
             </div>
 
             {/* Right of the title: the download for one-file collections, the contents for series */}
-            {single ? (
+            {!available ? (
+              <div className={`${card} p-5`}>
+                <h2 className="text-m font-bold leading-snug">Not available right now</h2>
+                <p className="mt-1 text-s leading-[1.6] text-[var(--ink-2)]">We don&apos;t have a file for this one, so there is nothing to download here. These are similar, free and ready:</p>
+                <ul className="mt-4 space-y-2">
+                  {alternatives.map((a) => (
+                    <li key={a.slug}>
+                      <Link href={`/free-materials/${a.slug}`} data-track="material-unavailable-alternative" className="flex items-center justify-between gap-3 rounded-[14px] bg-[var(--canvas)] px-4 py-3 text-s font-bold hover:text-[var(--accent)]">
+                        <span className="min-w-0">{a.title}</span> <span aria-hidden>→</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link href={`/free-materials?category=${c.category}`} data-track="material-unavailable-category" className="btn btn-blue mt-4 w-full justify-center">
+                  {`See all ${cat.label.toLowerCase()}`}
+                </Link>
+              </div>
+            ) : single ? (
               <div className="scroll-mt-28">
                 <Files slug={c.slug} title={p.title} category={c.category} files={files} single={!p.resources?.length} downloads={c.requests} />
                 {sourceUrl && (
@@ -274,19 +313,14 @@ export default async function PDFDetailPage({ params }: Props) {
           </header>
 
           <section aria-label="Quick answer" className="quick-answer mt-8 rounded-[20px] bg-white p-5 shadow-[0_0_0_1px_var(--line-2)] sm:p-6">
-            <p className="text-s font-bold uppercase tracking-wide text-[var(--accent)]">Quick answer</p>
+            <p className="text-s font-bold text-[var(--accent)]">Quick answer</p>
             <p className="mt-2 max-w-[48rem] text-m leading-[1.7] text-[var(--ink)]">{quickAnswer}</p>
           </section>
 
           <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
             <div className="min-w-0 space-y-14">
-              {/* Phones: the sidebar sits below everything, so the product shows here, right under the download. */}
-              <div className="lg:hidden">
-                <ProductCard page="free-material-top" productSlug={promoSlug} track="material-promo-top" />
-              </div>
-
               {/* WHAT'S INCLUDED */}
-              <Section id="whats-included" title="What’s Included">
+              {available && <Section id="whats-included" title="What’s Included">
                 <div className={`${card} p-6 sm:p-7`}>
                   <p className="text-m leading-[1.7] text-[var(--ink-2)]">{whatsIncluded}</p>
                   {keyTopics.length > 0 && (
@@ -297,12 +331,12 @@ export default async function PDFDetailPage({ params }: Props) {
                     </ul>
                   )}
                 </div>
-              </Section>
+              </Section>}
 
               {/* EDITORIAL CONTENT */}
-              <Section id="about" title="About This Resource">
+              {(available || v2Content) && <Section id="about" title="About This Resource">
                 <div className={`${card} space-y-4 p-6 text-m leading-[1.7] text-[var(--ink-2)] sm:p-7`}>
-                  <p>{editorial}</p>
+                  {available && <p>{editorial}</p>}
                   {v2Content && (
                     <div className="space-y-3 rounded-[16px] bg-[#e9edff] p-5">
                       {v2Content.map((para, i) => (
@@ -311,10 +345,10 @@ export default async function PDFDetailPage({ params }: Props) {
                     </div>
                   )}
                 </div>
-              </Section>
+              </Section>}
 
               {/* HOW TO USE */}
-              <Section id="how-to-use" title="How to Use This for UPSC Prep">
+              {available && <Section id="how-to-use" title="How to Use This for UPSC Prep">
                 <div className={`${card} p-6 sm:p-7`}>
                   <p className="text-m leading-[1.7] text-[var(--ink-2)]">{howToUse}</p>
                   {studyTips.length > 0 && (
@@ -328,10 +362,10 @@ export default async function PDFDetailPage({ params }: Props) {
                     </ul>
                   )}
                 </div>
-              </Section>
+              </Section>}
 
               {/* RESOURCES LIST (multi-item collections like test series) */}
-              {!single && (
+              {!single && available && (
                 <section id="files" className="scroll-mt-28">
                   <Files slug={c.slug} title={p.title} category={c.category} files={files} single={false} downloads={c.requests} />
                 </section>
@@ -446,9 +480,6 @@ export default async function PDFDetailPage({ params }: Props) {
                     </li>
                   ))}
                 </ul>
-              </div>
-              <div className="hidden lg:block">
-                <ProductCard page="free-material" productSlug={promoSlug} track="material-promo-side" />
               </div>
               <SponsorSlot page="free-material" />
             </aside>
