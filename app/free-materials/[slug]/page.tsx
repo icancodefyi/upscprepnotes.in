@@ -21,6 +21,7 @@ import { getProductBySlug } from "@/lib/store-products";
 import Toc from "@/components/brand/Toc";
 import { Section, card } from "@/components/brand/ui";
 import { CATEGORY, getCollection } from "@/lib/materials";
+import { ALTERNATIVES } from "@/lib/materials-meta";
 import { TopperModel } from "@/models/topper.model";
 import { displayName, isPlaceholder, optionalSlug, subjectOf, totalOf, type LeanTopper } from "@/lib/topper-stats";
 
@@ -57,11 +58,6 @@ function originalSlug(slug: string): string {
   return slug.endsWith("-v2") ? slug.slice(0, -3) : slug;
 }
 
-/** Free material we do hold, offered on pages whose own file is missing. */
-const ALTERNATIVES: Record<string, string[]> = {
-  "vision-ias-monthly-current-affairs-magazine": ["raus-ias-focus-magazine-pdf", "yojana-magazine-monthly-pdf", "kurukshetra-magazine-monthly-pdf"],
-  "answer-writing-manual-srushti-deshmukh": ["fundamentals-of-essay-answer-writing-book"],
-};
 const HAS_FILE = { $or: [{ "resources.0": { $exists: true } }, { downloadUrl: { $nin: ["", null] } }, { imagekitUrl: { $nin: ["", null] } }] };
 const hasFile = (p: { resources?: unknown[]; downloadUrl?: string; imagekitUrl?: string }) => !!(p.resources?.length || p.downloadUrl || p.imagekitUrl);
 

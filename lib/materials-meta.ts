@@ -31,3 +31,9 @@ export const CATEGORY: Record<string, { label: string; short: string; tone: stri
 };
 
 export const CATEGORY_ORDER = ["test-series", "notes", "books", "magazines", "current-affairs", "optional", "other"];
+
+/** Free material we do hold, offered on pages whose own file is missing. */
+export const ALTERNATIVES: Record<string, string[]> = {
+  "vision-ias-monthly-current-affairs-magazine": ["raus-ias-focus-magazine-pdf", "yojana-magazine-monthly-pdf", "kurukshetra-magazine-monthly-pdf"],
+  "answer-writing-manual-srushti-deshmukh": ["fundamentals-of-essay-answer-writing-book"],
+};

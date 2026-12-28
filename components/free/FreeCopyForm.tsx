@@ -67,7 +67,7 @@ export type Target =
   | { kind: "material"; pdfSlug: string; pdfTitle: string; category: string; downloadUrl: string; returnTo?: string };
 
 /**
- * The request flow for any free download: a few quick taps, then email and WhatsApp.
+ * The request flow for any free download: a few quick taps, then email and an optional WhatsApp number.
  * Remembers answers in this browser, so a returning visitor only sees the last step.
  * `item` is how the thing reads in a sentence, for example "Anuj's copy" or "this PDF".
  */
@@ -154,8 +154,8 @@ export default function FreeCopyForm({ item, target, onUnlocked, pending = false
     const fe: { email?: string; phone?: string } = {};
     if (!email.trim()) fe.email = "Email is compulsory. Please enter it.";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) fe.email = "That email does not look right. Please check it.";
-    if (!phone.trim()) fe.phone = "WhatsApp number is compulsory. Please enter it.";
-    else if (!/^(\+?91|0)?[6-9]\d{9}$/.test(phone.replace(/[\s-]/g, ""))) fe.phone = "That number does not look right. Enter the 10 digits of your WhatsApp number.";
+    // Optional, but a typed number has to be a real one.
+    if (phone.trim() && !/^(\+?91|0)?[6-9]\d{9}$/.test(phone.replace(/[\s-]/g, ""))) fe.phone = "That number does not look right. Enter the 10 digits, or leave it empty.";
     setFieldErr(fe);
     if (fe.email || fe.phone) {
       setEditEmail(true);
@@ -310,20 +310,20 @@ export default function FreeCopyForm({ item, target, onUnlocked, pending = false
                 <FieldError id="email-error">{fieldErr.email}</FieldError>
               </div>
               <div className="min-w-0">
-                <label htmlFor="free-copy-phone" className="block text-s font-bold leading-5">WhatsApp number<Req /></label>
+                <label htmlFor="free-copy-phone" className="block text-s font-bold leading-5">WhatsApp number <span className="font-normal text-[var(--muted)]">(optional)</span></label>
                 <div className={`mt-2 flex h-12 items-center rounded-full bg-white focus-within:shadow-[0_0_0_2px_var(--accent)] ${fieldErr.phone ? "shadow-[0_0_0_2px_var(--mark-deep)]" : "shadow-[0_0_0_1px_var(--line-2)]"}`}>
                   <span className="pl-5 pr-2 text-m font-bold text-[var(--ink-2)]">+91</span>
-                  <input id="free-copy-phone" value={phone} onChange={(e) => { setPhone(e.target.value); setFieldErr((f) => ({ ...f, phone: undefined })); }} aria-required="true" aria-invalid={!!fieldErr.phone} aria-describedby={fieldErr.phone ? "phone-error" : undefined} type="tel" inputMode="tel" autoComplete="tel-national" className="h-full min-w-0 flex-1 rounded-r-full bg-transparent pr-5 text-m text-[var(--ink)] outline-none placeholder:text-[var(--muted)]" placeholder="10-digit number" />
+                  <input id="free-copy-phone" value={phone} onChange={(e) => { setPhone(e.target.value); setFieldErr((f) => ({ ...f, phone: undefined })); }} aria-invalid={!!fieldErr.phone} aria-describedby={fieldErr.phone ? "phone-error" : undefined} type="tel" inputMode="tel" autoComplete="tel-national" className="h-full min-w-0 flex-1 rounded-r-full bg-transparent pr-5 text-m text-[var(--ink)] outline-none placeholder:text-[var(--muted)]" placeholder="10-digit number" />
                 </div>
                 <FieldError id="phone-error">{fieldErr.phone}</FieldError>
               </div>
             </div>
-            <p className="mt-2.5 text-[13px] leading-[1.45] text-[var(--ink-2)] sm:mt-3 sm:text-s sm:leading-[1.5]"><span aria-hidden className="font-bold text-[var(--mark-deep)]">*</span> Compulsory. <strong>Please enter accurate details</strong> so we can send you all the important, curated free study material as soon as it is available.</p>
+            <p className="mt-2.5 text-[13px] leading-[1.45] text-[var(--ink-2)] sm:mt-3 sm:text-s sm:leading-[1.5]"><span aria-hidden className="font-bold text-[var(--mark-deep)]">*</span> Compulsory. <strong>Please check your email address</strong>, because the link goes there.</p>
 
             {/* What they told us, with a way back to change any of it */}
             <div className="mt-3 flex gap-3 rounded-[18px] bg-[#e3e8fb] p-3.5 text-[#172fa3]">
               <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" /><path d="M8.5 12l2.5 2.5 4.5-4.5" /></svg>
-              <p className="text-[13px] leading-[1.45] sm:text-s sm:leading-[1.5]"><strong>No spam.</strong> We use your email and WhatsApp number only to send {target.kind === "copy" ? "this copy" : "this download"} and a few study updates that match your answers. You can stop them any time.</p>
+              <p className="text-[13px] leading-[1.45] sm:text-s sm:leading-[1.5]"><strong>No spam.</strong> We use what you enter here only to send {target.kind === "copy" ? "this copy" : "this download"} and a few study updates that match your answers. You can stop them any time.</p>
             </div>
 
             <div className="mt-3 hidden flex-wrap items-center gap-1.5 rounded-[18px] bg-[var(--canvas)] p-3 sm:flex">

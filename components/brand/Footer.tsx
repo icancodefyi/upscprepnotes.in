@@ -48,7 +48,7 @@ const FOOTER = [
     { href: "/store/answer-copies-compilation", label: "Answer copies compilation" },
     { href: "/store/top-10-rankers-strategy", label: "Top 10 rankers strategy" },
     { href: "/store/government-schemes-compilation", label: "Government schemes" },
-    { href: "/store/all-strategy-reports", label: "All strategy reports" },
+    { href: "/store/upsc-interview-pack", label: "UPSC interview pack" },
     { href: "/store", label: "All products" },
   ] },
   { title: "Company", links: [

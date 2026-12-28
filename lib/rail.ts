@@ -32,7 +32,7 @@ export const PITCH: Record<string, Pitch> = {
 /** Which product the shell rail shows, by route. Unlisted routes get the answer copies. */
 export function railProductFor(path: string): string {
   if (path.startsWith("/pyq") || path.startsWith("/current-affairs")) return "government-schemes-compilation";
-  if (path.startsWith("/upsc-topper") || path.startsWith("/year") || path === "/toppers" || path.startsWith("/toppers/marks") || path.startsWith("/compare")) return "all-strategy-reports";
+  if (path.startsWith("/upsc-topper") || path.startsWith("/year") || path === "/toppers" || path.startsWith("/toppers/marks") || path.startsWith("/compare")) return "answer-copies-compilation";
   if (path.startsWith("/optional")) return "upsc-mains-2027-pack";
   return "answer-copies-compilation";
 }

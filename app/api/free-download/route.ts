@@ -116,7 +116,6 @@ export async function POST(request: NextRequest) {
     }
 
     if (source === "free_page") {
-      if (!profile.phone) return NextResponse.json({ error: "Please enter a valid 10-digit WhatsApp number." }, { status: 400 });
       const required = ["stage", "attempt", "mode", "working", "optional"] as const;
       if (required.some((k) => !profile[k])) return NextResponse.json({ error: "Please answer every question to get the copy." }, { status: 400 });
     }

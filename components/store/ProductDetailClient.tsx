@@ -308,15 +308,14 @@ function ProductDetailInner({ product }: { product: StoreProduct }) {
           ← Back to Store
         </Link>
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-14">
+        <div className="mt-5 grid gap-10 sm:mt-8 lg:grid-cols-12 lg:gap-14">
           {/* Left: gallery + content */}
           <div className="min-w-0 lg:col-span-7">
-            <Gallery product={product} />
-
-            {/* Mobile purchase card */}
-            <div ref={buyRef} className="mt-6 lg:hidden">
-              <PurchaseCard product={product} />
+            {/* Phones: price and Pay button first, then the pages. Wide screens keep the card in the right column. */}
+            <div ref={buyRef} className="mb-6 lg:hidden">
+              <PurchaseCard product={product} compact />
             </div>
+            <Gallery product={product} />
 
             {product.slug === "answer-copies-compilation" && (
               <Block title="Read real copies before you buy" id="preview" view="product_samples">
@@ -515,13 +514,20 @@ function BuyBoth({ product }: { product: StoreProduct }) {
   );
 }
 
-function PurchaseCard({ product }: { product: StoreProduct }) {
+function PurchaseCard({ product, compact = false }: { product: StoreProduct; compact?: boolean }) {
   return (
     <div data-track-view="product_buy_box" className="rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_var(--line-2),0_24px_56px_-24px_rgba(11,12,16,0.35)] sm:p-7">
-      {product.badge && <span className={`inline-block rounded-full px-3 py-1 text-s font-bold ${badgeCls(product.badgeColor)}`}>{product.badge}</span>}
-
-      <h1 className={`t-display text-l ${product.badge ? "mt-4" : ""}`}>{product.title}</h1>
-      <p className="mt-2 text-m leading-[1.5] text-[var(--ink-2)]">{product.tagline}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          {product.badge && !compact && <span className={`mb-4 inline-block rounded-full px-3 py-1 text-s font-bold ${badgeCls(product.badgeColor)}`}>{product.badge}</span>}
+          <h1 className="t-display text-l">{product.title}</h1>
+          <p className="mt-2 text-m leading-[1.5] text-[var(--ink-2)]">{product.tagline}</p>
+        </div>
+        {compact && product.image && (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={product.image} alt="" width={76} height={98} className="h-[98px] w-[76px] shrink-0 rounded-[10px] bg-white object-cover object-top shadow-[0_0_0_1px_var(--line-2)]" />
+        )}
+      </div>
 
       {SHOW_REVIEWS && product.rating && (
         <div className="mt-4 flex items-center gap-2">
@@ -541,7 +547,7 @@ function PurchaseCard({ product }: { product: StoreProduct }) {
       </p>
 
       {/* Fixed price — one number, same everywhere */}
-      <div className="mt-6 flex items-end justify-between gap-4 border-t border-[var(--line)] pt-6">
+      <div className={`flex items-end justify-between gap-4 border-t border-[var(--line)] ${compact ? "mt-4 pt-4" : "mt-6 pt-6"}`}>
         <p>
           {product.originalPrice && <span className="tab mr-2 text-m text-[var(--muted)] line-through">₹{fmt(product.originalPrice)}</span>}
           <span className="t-display tab inline-block -rotate-1 rounded-[8px] bg-[var(--hl)] px-2.5 py-0.5 text-l leading-tight">₹{fmt(product.price)}</span>
@@ -556,7 +562,7 @@ function PurchaseCard({ product }: { product: StoreProduct }) {
           View Full Product Details
         </Link>
       ) : (
-        <div className="mt-6 space-y-3">
+        <div className={`space-y-3 ${compact ? "mt-4" : "mt-6"}`}>
           <PayButton
             amount={product.price}
             items={[{ slug: product.slug, quantity: 1, price: product.price }]}
