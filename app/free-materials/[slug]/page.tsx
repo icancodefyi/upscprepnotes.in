@@ -102,6 +102,18 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+/** Search-result description: never "0 resources", and it ends on a full sentence under 155 characters. */
+function materialDescription(p: Parameters<typeof generateWhatsIncluded>[0] & { title: string }): string {
+  const count = p.resources?.length || 0;
+  const text = count === 0
+    ? `Free ${p.title}${/upsc/i.test(p.title) ? "" : " for UPSC preparation"}. Download it and revise.`
+    : generateWhatsIncluded(p);
+  if (text.length <= 155) return text;
+  const cut = text.slice(0, 155);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  return end > 60 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(" ")) + "…";
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const dbSlug = originalSlug(slug);
@@ -112,7 +124,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = pdf as unknown as Parameters<typeof generateWhatsIncluded>[0] & { title: string };
   const available = hasFile(pdf as Parameters<typeof hasFile>[0]);
   const metaDesc = available
-    ? generateWhatsIncluded(p).slice(0, 160)
+    ? materialDescription(p)
     : `We don't have a file for ${p.title} right now. See the similar free UPSC material you can download instead.`.slice(0, 160);
   return {
     title: available ? `${p.title} — Free PDF Download` : p.title,

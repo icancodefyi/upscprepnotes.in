@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongodb";
 import { OrderModel } from "@/models/order.model";
 import { generateDownloadToken, sendAdminNotification, sendOrderConfirmationEmail } from "@/lib/order-utils";
 import { trackServer } from "@/lib/tracking/server";
+import { purchaseJourney } from "@/lib/tracking/journey";
 import { getRazorpay } from "@/lib/razorpay";
 
 export const MAX_ITEMS = 5;
@@ -86,6 +87,17 @@ export async function markOrderPaid(opts: { razorpayOrderId: string; paymentId: 
   );
   if (!updated) return { result: "already_paid", ref: order.ref };
 
+  const journey = await purchaseJourney({
+    visitorId: updated.visitorId || undefined,
+    sessionId: updated.sessionId || undefined,
+    email: updated.email || undefined,
+    paidAt: new Date(),
+  }).catch((err) => {
+    console.error(`[razorpay] journey capture failed for ${updated.ref}:`, err);
+    return [];
+  });
+  await OrderModel.updateOne({ _id: updated._id }, { $set: { journey } });
+
   const to = updated.email || "";
   if (to) {
     try {
@@ -101,6 +113,8 @@ export async function markOrderPaid(opts: { razorpayOrderId: string; paymentId: 
   }
   await trackServer("purchase", {
     email: to,
+    visitorId: updated.visitorId || undefined,
+    sessionId: updated.sessionId || undefined,
     path: "/api/razorpay",
     props: { ref: updated.ref, total: updated.total, items: updated.items.map((i: { slug: string }) => i.slug), payment: opts.paymentId, provider: "razorpay" },
   });

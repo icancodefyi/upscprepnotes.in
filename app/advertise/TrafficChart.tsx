@@ -231,7 +231,7 @@ export default function TrafficChart({
 
       <div className="mt-1.5 flex items-center justify-center gap-1.5 text-s text-[var(--muted)]">
         <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-        Daily page views (30 days)
+        Daily page views (28 days)
       </div>
     </div>
   );

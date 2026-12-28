@@ -101,6 +101,8 @@ export async function POST(request: NextRequest) {
         await sendConfirmationSafely(recipientEmail, existing._id.toString(), existing.items, existing.downloadToken);
         await trackServer("purchase", {
           email: customerEmail || existing.email,
+          visitorId: existing.visitorId || undefined,
+          sessionId: existing.sessionId || undefined,
           path: "/api/webhook/dodo",
           props: { ref: existing.ref, total: existing.total, items: existing.items.map((i: any) => i.slug), payment: paymentId },
         });
@@ -146,6 +148,8 @@ export async function POST(request: NextRequest) {
 
     await trackServer("purchase", {
       email: customerEmail,
+      visitorId: order.visitorId || undefined,
+      sessionId: order.sessionId || undefined,
       path: "/api/webhook/dodo",
       props: { ref: order.ref, total: order.total, items: order.items.map((i: any) => i.slug), payment: paymentId },
     });

@@ -2,9 +2,9 @@ import type { ContentPage } from "../index";
 
 const page: ContentPage = {
   slug: "how-to-score-100-plus-in-gs4",
-  title: "Highest Marks in GS4 (Ethics) — UPSC Topper Scores & Strategy",
+  title: "Highest Marks in GS4 Ethics UPSC Till Now: 37/38 Scored 100+",
   description:
-    "97% of UPSC toppers score 100+ in GS4. Real marks from 38 profiles: highest 141 (Garima Lohia), avg 117. Case study framework, booklist, and monthly plan.",
+    "Ethics (GS4) marks of 38 toppers: 37 scored 100+, average 117, highest 141 (Garima Lohia). Case-study framework and monthly plan.",
   lastUpdated: "2026-06-25",
   h1: "How to Score 100+ in UPSC GS Paper 4",
 

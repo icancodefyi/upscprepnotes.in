@@ -449,12 +449,18 @@ export async function getJourney(q: string) {
 
   const isEmail = query.includes("@");
   const email = isEmail ? query.toLowerCase() : undefined;
+  const orderVisitorIds = isEmail ? ((await OrderModel.distinct("visitorId", { email })) as string[]) : [];
+  const orderSessionIds = isEmail ? ((await OrderModel.distinct("sessionId", { email })) as string[]) : [];
   const visitorIds = isEmail
-    ? ((await TrackingEventModel.distinct("visitorId", { event: "identify", email })) as string[]).filter(Boolean)
+    ? [...new Set([...((await TrackingEventModel.distinct("visitorId", { event: "identify", email })) as string[]), ...orderVisitorIds])].filter(Boolean)
     : [query];
+  const sessionIds = [...new Set(orderSessionIds)].filter(Boolean);
   const [events, orders, leads] = await Promise.all([
-    visitorIds.length
-      ? TrackingEventModel.find({ visitorId: { $in: visitorIds } }, { event: 1, ts: 1, path: 1, props: 1, sessionId: 1, utm: 1, device: 1, country: 1, city: 1 })
+    // Match by visitor ID (browser events) or by email (server events such as purchases, which carry no visitor ID).
+    (visitorIds.length || email || sessionIds.length)
+      ? TrackingEventModel.find(
+          { $or: [...(visitorIds.length ? [{ visitorId: { $in: visitorIds } }] : []), ...(email ? [{ email }] : []), ...(sessionIds.length ? [{ sessionId: { $in: sessionIds } }] : [])] },
+          { event: 1, ts: 1, path: 1, props: 1, sessionId: 1, utm: 1, device: 1, country: 1, city: 1 })
           .sort({ ts: 1 })
           .limit(1500)
           .lean()
