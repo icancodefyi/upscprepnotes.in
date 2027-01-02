@@ -3,6 +3,8 @@ import mongoose, { model, models, Schema } from "mongoose";
 const orderSchema = new Schema(
   {
     email: { type: String, lowercase: true, trim: true },
+    /** 10-digit Indian mobile, if they gave one before the payment window opened. */
+    phone: { type: String },
     items: [
       {
         slug: { type: String, required: true },

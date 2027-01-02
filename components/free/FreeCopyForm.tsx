@@ -134,6 +134,7 @@ export default function FreeCopyForm({ item, target, onUnlocked, pending = false
     try {
       localStorage.removeItem(PROFILE_KEY);
       localStorage.removeItem("upsc-email");
+      localStorage.removeItem("upsc-phone");
     } catch {}
     setEmail("");
     setPhone("");

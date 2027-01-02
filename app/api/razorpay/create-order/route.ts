@@ -3,6 +3,7 @@ import { getRazorpay } from "@/lib/razorpay";
 import { createPendingOrder, OrderError } from "@/lib/razorpay-orders";
 import { EMAIL_RE } from "@/lib/handoff";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { indianMobile } from "@/lib/phone";
 import { trackServer } from "@/lib/tracking/server";
 
 export const runtime = "nodejs";
@@ -15,7 +16,7 @@ export async function POST(request: NextRequest) {
   const rl = await checkRateLimit(request, "form");
   if (rl) return rl;
 
-  let body: { items?: unknown; email?: unknown; visitorId?: unknown; sessionId?: unknown };
+  let body: { items?: unknown; email?: unknown; phone?: unknown; visitorId?: unknown; sessionId?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -38,6 +39,8 @@ export async function POST(request: NextRequest) {
       notes: { ref, orderId: order._id.toString() },
     });
     order.razorpayOrderId = rzpOrder.id;
+    const phone = indianMobile(body.phone);
+    if (phone) order.phone = phone;
     if (typeof body.visitorId === "string") order.visitorId = body.visitorId.slice(0, 64);
     if (typeof body.sessionId === "string") order.sessionId = body.sessionId.slice(0, 64);
     await order.save();
